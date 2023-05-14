@@ -12,6 +12,7 @@
 * [AqualinkD service configuration](#AqualinkD)
 * [AqualinkD serial logging](#serial_log)
 * [AqualinkD WEB UI configuration](#AqualinkDweb)
+* [AqualinkD Scheduler](#Scheduler)
 * [Common Problems](#Problems)
 * [Notes on Panel versions & protocols](#PanelVersionandProtocols)
 * [RS485 protocol, wiring & adapters](#RS485-adapters)
@@ -379,6 +380,13 @@ Keep the panel time synced with systemtime.  Make sure to set systemtime / NTP c
 keep_paneltime_synced = yes
 ```
 
+Enable AqualinkD scheduler.
+A version of cron that supports cron.d must be installed for the scheduler to work.
+If you used the install script and didn't receive any cron warnings, you should be good to go.
+```
+enable_scheduler = yes
+```
+
 Putting AqualinkD to sleep when in PDA mode after inactivity:
 If you have a Jandy PDA then this MUST be set to "yes" as the controller can only support one PDA at any given time. If you don't have a Jandy PDA leave this at "no" and AqualinkD will be a lot quicker.
 AqualinkD will sleep as it has nothing to do and will wake every 30 seconds to update status. Having Web UI open will force AqualinkD not to sleep. 
@@ -738,6 +746,24 @@ Command like options for serial_ligger are :-
         * look in `<install_dir>/web/hk` hopefully customizing icon are self explanatory.
         * icons should be around 50x50 pixles and in PNG format.
         
+
+#
+## AqualinkD schedules (from version 2.3.0)<a name="Scheduler"></a>
+
+* To enable AqualnkD scheduler, make sure `enable_scheduler = yes` is in `aqualinkd.conf`
+* The Scheduler is shown be selecting the time in the top left of the WebUI.
+* AqualinkD scheduler depends on cron.d, so a version fo cron that supports cron.d must be installed AND enabeled. Look in file `/etc/defaults/cron` for a line like below
+```
+# Extra options for cron, see cron(8)
+#
+# For example, to enable LSB name support in /etc/cron.d/, use
+EXTRA_OPTS='-l'  
+```
+
+cron is an extremely powerful scheduler, that supports a full calendar year and there for you can schedule pool equiptment for seasons. But as such can be a little difficult to understand at first, AqualinkD does provide some help on the options available for each entry in the WebUI and will also show a human readable version or each schedule by clicking on any of the entry cells. Below is an example
+![](https://raw.githubusercontent.com/wiki/sfeakes/AqualinkD/scheduler.png)
+
+Their are also plenty of resources online that explain cron scheduling.
 
 #
 ## HomeKit<a name="HomeKit"></a>
