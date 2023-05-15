@@ -10,11 +10,11 @@
 * [Upgrading AqualinkD to latest release](#Upgrade)
 * [Notes on Aqualink PDA only (non RS panels)](#PDA)
 * [AqualinkD service configuration](#Configuration)
-* [AqualinkD serial logging](#serial_log)
-* [AqualinkD WEB UI configuration](#AqualinkDweb)
+* [AqualinkD serial logging](#Serial-Logger)
+* [AqualinkD WEB UI configuration](#Web-Config)
 * [AqualinkD Scheduler](#Scheduler)
-* [Common Problems](#Problems)
-* [Notes on Panel versions & protocols](#PanelVersionandProtocols)
+* [Common Problems](#Common Problems)
+* [Notes on Panel versions & protocols](#Panel-Version-and-Protocols)
 * [RS485 protocol, wiring & adapters](#RS485-adapters)
 ## Optional automation hub integration
 * [General Apple HomeKit configuration](#HomeKit)
@@ -675,7 +675,7 @@ sudo systemctl start AqualinkD
 ```
 
 #
-# serial_log
+# Serial Logger
 ## AqualinkD serial logging configuration<a name="serial_log"></a>
 
 The default Device ID of `0x0a` will usually be fine for most setups as it's the second all button keypad address, but if you have 2 all button keypads, or something else using this address, you'll need to fine a better address. If two devices share the same address on the RS485 buss, you will have a lot of issues.
@@ -736,7 +736,7 @@ Command like options for serial_ligger are :-
 ```
  
 #
-# webConfig
+# Web Config
 ## AqualinkD WEB UI configuration<a name="AqualinkDweb"></a>
 
 * use http://aqualink.ip.address/ or http://aqualink.ip.address/simple.html to access web UI
@@ -759,6 +759,7 @@ Command like options for serial_ligger are :-
         
 
 #
+# Scheduler
 ## AqualinkD schedules (from version 2.3.0)<a name="Scheduler"></a>
 
 * To enable AqualnkD scheduler, make sure `enable_scheduler = yes` is in `aqualinkd.conf`
@@ -1019,6 +1020,7 @@ You will need to way for the cloud server to comunicate directly with AqualinkD,
 
 
 #
+# API
 ## API v2.0<a name="API"></a>
 The API has changed segnificantly in V2, V1 is still supported for the moment, but will be removed in the future so plase upgrade to V2.  
 The V2 API is designed to be identical to the MQTT topics, so if some option you may want is missing from this documentation, please check the MQTT documentation.  
@@ -1092,7 +1094,8 @@ Example GET
 http://aqualinkd.ip:port/api/Filter_Pump/set?value=1
 ```
 
-
+#
+# MQTT
 ## MQTT<a name="MQTT"></a>
 
 Aqualinkd supports generic MQTT implimentations, as well as specific Domoticz one described above.
@@ -1186,6 +1189,7 @@ aqualinkd/Filter_Pump/set 1
 ```
 
 #
+# Common Problems
 ## Common Problems<a name="Problems"></a>
 
 #### Checksum
@@ -1198,6 +1202,7 @@ Go to the [AqualinkD serial logging](#serial_log) section of this Wiki for more 
 
 
 #
+# RS485 Logging
 ## RS485-Logging<a name="RS485-Logging"></a>
 ### Preamble 
 At present AqualinkD will do everything a RS6/8/12 keypad can do as this is the protocol it mimics. But there are sometimes a few other pieces of equiptment on the RS485 bus that are also sending information to the control panel, that the control panel will either not fully support or not support with a RS6 keypad.  For instance Salt Water Generator (SWG) sends far more information to the control panel, than the control panel sends the RS6 keypad about the SWG. In this case, AqualinkD watches these messages so it can have a complete and upto date information about a SWG. At the moment, it's only SWG that AqualinkD can do this for. I'd like to do this for all other devices like Variable Speed Pumps, Chemical Feeders, Heat Pumps etc, but without personally having these devices to play with, I'll need the help of the comunity, so that's what this section is for.
@@ -1281,6 +1286,7 @@ flash       -> (delayed On or Off has been inicitated by the control panel)
 #
 
 #
+# Panel Version and Protocols
 ## Notes on Panel Version and Protocols <a name="PanelVersionandProtocols"></a>
 
 ### AqualinkD supports many protocols the complete list is below. But for referance here are a few things to consider.
@@ -1340,7 +1346,7 @@ Below are the configuration variables along with valid ID's, the serial_logger t
 ```
 
 #
-
+# RS485 adapters
 ## RS485 protocol, wiring  & adapters<a name="RS485-adapters"></a>
 
 All pool equiptment uses a half duplex RS485 protocol to comunicate between Control Panel, Keypads and inteligent Devices like Salt Water Generators, Variable Speed Pumps, Chemical feeders & some heaters.  
