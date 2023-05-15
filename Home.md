@@ -13,7 +13,7 @@
 * [AqualinkD serial logging](#Serial-Logger)
 * [AqualinkD WEB UI configuration](#Web-Config)
 * [AqualinkD Scheduler](#Scheduler)
-* [Common Problems](#Common Problems)
+* [Common Problems](#Common-Problems)
 * [Notes on Panel versions & protocols](#Panel-Version-and-Protocols)
 * [RS485 protocol, wiring & adapters](#RS485-adapters)
 ## Optional automation hub integration
