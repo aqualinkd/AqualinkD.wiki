@@ -6,10 +6,10 @@
 * [Hardware - Connecting RS485 to control panel](#RS485)
 * [Installing AqualinkD](#Install)
 * [Make AqualinkD](#Make)
-* [Special notes on AqualinkD V2.x from V1.x](#Version_2)
+* [Special notes on AqualinkD V2.x from V1.x](#Version-2)
 * [Upgrading AqualinkD to latest release](#Upgrade)
 * [Notes on Aqualink PDA only (non RS panels)](#PDA)
-* [AqualinkD service configuration](#AqualinkD)
+* [AqualinkD service configuration](#Configuration)
 * [AqualinkD serial logging](#serial_log)
 * [AqualinkD WEB UI configuration](#AqualinkDweb)
 * [AqualinkD Scheduler](#Scheduler)
@@ -130,7 +130,9 @@ Once you have run the above there will be a script in your home directory `aqua.
 The script downloads the latest version from github AND installs to your filesystem, AND starts / stops deamon.<br>
 MAKE SURE TO CONFIGURE AQUALINKD PROPERLY.
 
+
 #
+# Install
 ## Installing AqualinkD<a name="Install"></a>
 
 * Get a copy of the repo using git.<br>
@@ -166,6 +168,7 @@ sudo make install
     * sudo `systemctl start aqualinkd`
 
 #
+# Make
 ## Make AqualinkD<a name="make"></a>
 
 Makefile should be self explnatory.  
@@ -179,6 +182,8 @@ AqualinkD has got quite large with all the options available to support differen
 * AQ_IAQTOUCH
   * AqualinkTouch protocol.
 
+#
+# Version 2
 ## Special notes on AqualinkD V2.x.x<a name="Version_2"></a>
 
 First a note. V2.x update has been a long time coming and I know a lot of people have been anxiously awaiting it and probably given up on it coming at all.  There have been several reasons for the delay; none worth going into except the hardware reason. Since I have no VSP's or even a control panel that can support VSP, this has been a huge challenge as I'm working, kind of blind, on the protocols and how the panel controls the pumps. The current way this is implimented is sub-optimal and quite slow. Basically (as you'll see from below) I need to mimic a OneTouch control panel and at the same time mimic a RS all button panel, both over the same RS485 adapter. I know there is a protocol that would be far faster and way less complicated, but without a panel to code against I simply can't go much further. I do thank those of you who have offered using RDP/VNC/SSH access to their systems, but really this kind of protocol debugging takes many many hours of just putting it on a test-bench and working out everything that happens when you do certain things. Once you get it to a certain state, (as has happened with the PDA protocol), others can finish the development who have the appropriate panels to test against, but you need to get that first state out there.
@@ -249,6 +254,7 @@ Example `aqualinkd.conf`
 
 
 #
+# Upgrade
 ## Upgrading AqualinkD<a name="Upgrade"></a>
 
 If you installed AqualinkD using the above you can upgrade AqualinkD to the latest version with these commands.
@@ -259,6 +265,7 @@ git pull
 sudo ./release/install.sh
 ```
 #
+# PDA
 ## Notes on Aqualink PDA only (non RS panels)<a name="PDA"></a>
 
 It is recomended that you upgrade your PDA only chip to a RS & PDA chip in your control panel, here is information to do that: [Upgrade PDA to RS](https://github.com/sfeakes/AqualinkD/wiki/Upgrading-Jandy-Aqualink-PDA-to-RS-panel)<br>
@@ -276,6 +283,7 @@ PDA only panels are supported in AqualinkD but there are limitations :-
     * Putting the control panel into Service mode seems to kill AqualinkD when in PDA mode.
 
 #
+# Configuration
 ## AqualinkD service configuration<a name="AqualinkD"></a>
 
 If you have more than one wired keypad or PDA only, then go to the [Serial Logging](#serial_log) section below to find a good device ID.
@@ -667,6 +675,7 @@ sudo systemctl start AqualinkD
 ```
 
 #
+# serial_log
 ## AqualinkD serial logging configuration<a name="serial_log"></a>
 
 The default Device ID of `0x0a` will usually be fine for most setups as it's the second all button keypad address, but if you have 2 all button keypads, or something else using this address, you'll need to fine a better address. If two devices share the same address on the RS485 buss, you will have a lot of issues.
@@ -727,6 +736,7 @@ Command like options for serial_ligger are :-
 ```
  
 #
+# webConfig
 ## AqualinkD WEB UI configuration<a name="AqualinkDweb"></a>
 
 * use http://aqualink.ip.address/ or http://aqualink.ip.address/simple.html to access web UI
