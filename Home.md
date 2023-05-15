@@ -29,7 +29,8 @@
 ## Supporting optional equipment
 * [How to log RS485 information for supporting optional equipment](#RS485-Logging)
 
-#
+
+# Computer
 ## Hardware - Computer<a name="computer"></a>
 
 Raspberry Pi Zero is the perfect device for this software but any Linux device with a USB connection will also work.  AqualinkD comes pre-compiled for Raspberry PI but, as the source is there, it can be compiled for any Linux device.
@@ -44,8 +45,8 @@ I have my own scripts to do this for me, and probably won't ever document or pub
 If your hardware supports booting of anything other than a CF card (like the Pi 3), I strongly suggest you use that options with some form of SSD.
 
 #
+# RS485
 ## Hardware - Connecting RS485 to control panel<a name="RS485"></a>
-
 
 
 You will need a USB2RS485 adapter [This one is highly recomended](https://www.amazon.com/gp/product/B01HI9CMT2/ref=as_li_tl?ie=UTF8&camp=1789&creative=9325&creativeASIN=B01HI9CMT2&linkCode=as2&tag=aqualinkd-20&linkId=3df06631e1294f62257208f912951b1d). For more information on adapters and RS485 wiring [click here for RS485 overview and adapters](#RS485-adapters).  
@@ -759,6 +760,10 @@ Command like options for serial_ligger are :-
 # For example, to enable LSB name support in /etc/cron.d/, use
 EXTRA_OPTS='-l'  
 ```
+
+Aqualinkd will write the schedule to `/etc/cron.d/aqualinkd`
+* If you are using read only root file system it will issue a command similar to `mount / -o remount,rw` before writing and `mount / -o remount,ro` after writing. 
+* If you are using read only root with something like overlayfs, then AqualinkD will just save the file and expect overloayfs to do the appropiate update to the root filesystem. 
 
 cron is an extremely powerful scheduler, that supports a full calendar year and there for you can schedule pool equiptment for seasons. But as such can be a little difficult to understand at first, AqualinkD does provide some help on the options available for each entry in the WebUI and will also show a human readable version or each schedule by clicking on any of the entry cells. Below is an example
 ![](https://raw.githubusercontent.com/wiki/sfeakes/AqualinkD/scheduler.png)
