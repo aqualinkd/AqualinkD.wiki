@@ -763,9 +763,10 @@ Command like options for serial_ligger are :-
 # Scheduler
 ## AqualinkD schedules (from version 2.3.0)<a name="Scheduler"></a>
 
+* This does not overide, modify or change any schedules you have programed at the Jandy panel, so it's best to clear all panel schedules.
 * To enable AqualnkD scheduler, make sure `enable_scheduler = yes` is in `aqualinkd.conf`
 * The Scheduler is shown be selecting the time in the top left of the WebUI.
-* AqualinkD scheduler depends on cron.d, so a version fo cron that supports cron.d must be installed AND enabeled. Look in file `/etc/defaults/cron` for a line like below
+* AqualinkD scheduler depends on cron.d, so a version of cron that supports cron.d must be installed AND enabeled. Look in file `/etc/defaults/cron` for a line like below
 ```
 # Extra options for cron, see cron(8)
 #
