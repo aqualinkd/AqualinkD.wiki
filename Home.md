@@ -507,6 +507,7 @@ use_panel_aux_labels=no
 These are all the button labels / options / pump and light configurations you want to use.  
 Simply change these to your setup, valid options for wach button are :-  
 None of these are mandatory unless you have PDA or RS16 panel, then _label is mandatory
+* RS16 note The RS protocol doesn't support a binary button state for buttons 14 to 17 (AuxB5 to AuxB8), so the only way AqualinkD can get the state is to read text on the labels, so `Button_14_label, Button_15_label, Button_16_label & Button_17_label` MUST be set and to the identical value the control panel has those labels.
 ```
 button_??_label=Filter Pump  <Label you want to see>  
 button_??_dzidx=37           <Domoticz IDX>  
