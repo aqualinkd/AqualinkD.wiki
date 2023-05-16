@@ -610,7 +610,7 @@ If you don't know your VSP ID, you can use [Serial Logging](#serial_log) to find
 * Jandy pump ID's are 0x78, 0x79, 0x7A, 0x7B  
 
 `button_xx_lightMode`, Set the colored light type. If you use 0 (AqualinkD to program) then the control panel MUST be configured for basic light, otherwise if you have colored light, set the type here.
-* 0=Aqualink program, 1=Jandy Color, 2=Jandy LED, 3=SAm/SAL, 4=Color Logic, 5=Intellibrite  
+* 0=Aqualink program, 1=Jandy Color, 2=Jandy LED, 3=SAm/SAL, 4=Color Logic, 5=Intellibrite, 6=Jandy Dimmer 
 
 Example:-
 ```
