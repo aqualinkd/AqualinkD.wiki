@@ -1052,8 +1052,9 @@ The V2 API is designed to be identical to the MQTT topics, so if some option you
 ### Retreiving status.
 Getting status for AqualinkD can be done with either of the following http GET methods.
 ```
-http://aqualinkd.ip:port/api/devices
-http://aqualinkd.ip:port/api/status
+http://aqualinkd.ip:port/api/devices     <- Detailed information of each device
+http://aqualinkd.ip:port/api/status      <- Overview of status of each device.
+http://pool.feakes.lan/api/schedules     <- List of schedules
 ```
 Both return JSON, the both return the overall status of aqualinkd, but /devices will return a lot more information specific to each device. Example command.
 ```
@@ -1104,6 +1105,7 @@ Or you can address the pumps through their #
 
 Set color light mode. As with on/off you can use Aux_3 or Label
 /api/Pool%20Light/color/set   (value will be 1 to 16 - or 0 for current mode)
+/api/Pool%20Light/program/set (alias for above)
 
 Timers can be set on anything with on/off
 /api/Filter_Pump/timer/set    (value in minutes, will turn device on wait x min turn device off)
@@ -1137,6 +1139,8 @@ aqualinkd/Spa_Mode
 aqualinkd/Aux_?                     (<?=1 to 7>)
 aqualinkd/Aux_B?                    (<?=1 to 8> RS12 & RS16 panels only)
 aqualinkd/Aux_?/delay               (<?=1 to 7>) (0 off, 1 on. If a device has been turned on, but a delayed start is active. Same as flashing LED on keypad)
+aqualinkd/Aux_?/timer               (0 off, 1 on. Timer is active)
+aqualinkd/Aux_?/timer/duration      (Duration left on timer, in minutes)
 aqualinkd/Freeze_Protect            (0 off, 1 on. Freeze protect is activly turning on equiptment)
 aqualinkd/Freexe_Protect/enabeled   (0 off, 1 on.)
 aqualinkd/Pool_Heater               (0 off, 1 on. Heater is running, heating water)
