@@ -556,9 +556,32 @@ Format is `button_01_pumpID=0x60`
  `button_01_pumpIndex=1`
  If you have assigned this pump an index number in your Aqualink control panel, (Between 1 & 4), put it here or VSP, RPM, Primp information to be captured.
 
-Set Colored Lights.  All colored light modes are set by cycling or pulsing on/off commands to the light. Jandy control panel can do this for most lights depending on version, of you can get AqualinkD do it in cases your panel doesn;t support your specific light or a specific mode you may want. In bost cases AqualinkD can set the specific light mode, all you are configuring is if AqualinkD pulses the on/off or if AqualinkD tells the Control Panle to pulse the on/off. You do this by setting a light mode to a specific button.  
+Set Colored Lights.  All colored light modes are set by cycling or pulsing on/off commands to the light. Jandy control panel can do this for most lights depending on version, or you can get AqualinkD do it in cases your panel doesn't support your specific light or a specific mode you may want. In both cases AqualinkD can set the specific light mode, but you must configure if AqualinkD pulses the on/off or if AqualinkD tells the Control Panle to pulse the on/off. You do this by setting a light mode to a specific button. Light mode 0 is AqualinkD programs the color, anything else is let the control panel set the color.
+  * You can not mix n match, if your control panel is configured for a color light on a button then you MUST let AqualinkD know that by setting a light mode other than 0, and aqualinkd will not program the light color.
   * `button_xx_lightMode=` (0=Aqualink program, 1=Jandy, 2=Jandy LED, 3=SAm/SAL, 4=Color Logic, 5=Intellibrite)
   * If you use mode 0 please make sure to check/set these value (same as V1.x), details are configuration.
+  * If you use mode 1-6 your control panel HAS to be configured for that same light type (below)
+
+Below is the table of lights & modes that Jandy control panel can configure.
+```
+----------------------------------------------------------------------------------------------------------
+   | 1=Jandy        | 2=Jandy LED    | 3=SAm/SAL      | 4=Color Logic  | 5=Intellibrite | 6=Dimmer       |
+----------------------------------------------------------------------------------------------------------
+ 1 | Alpine White   | Alpine White   | White          | Voodoo Lounge  | SAm            | 25%            |
+ 2 | Sky Blue       | Sky Blue       | Light Green    | Blue Sea       | Party          | 50%            |
+ 3 | Cobalt Blue    | Cobalt Blue    | Green          | Royal Blue     | Romance        | 75%            |
+ 4 | Caribbean Blue | Caribbean Blue | Cyan           | Afternoon Skies| Caribbean      | 100%           |
+ 5 | Spring Green   | Spring Green   | Blue           | Emerald        | American       |                |
+ 6 | Emerald Green  | Emerald Green  | Lavender       | Sangria        | Cal Sunset     |                |
+ 7 | Emerald Rose   | Emerald Rose   | Magenta        | Cloud White    | Royal          |                |
+ 8 | Magenta        | Magenta        |                | Twilight       | Blue           |                |
+ 9 | Violet         | Violet         |                | Tranquility    | Green          |                |
+10 | Color Splash   | Slow Splash    |                | Gemstone       | Red            |                |
+11 |                | Fast Splash    |                | USA            | White          |                |
+12 |                | USA - Show     |                | Mardi Gras     | Magenta        |                |
+13 |                | Fat Tuesday    |                | Cool Cabaret   |                |                |
+14 |                | Disco Tech     |                |                |                |                | 
+```
 
 Labels for standard butons RS-8 Combo panel used as example.
 ```
