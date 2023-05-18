@@ -9,6 +9,7 @@
 * [Special notes on AqualinkD V2.x from V1.x](#Version-2)
 * [Upgrading AqualinkD to latest release](#Upgrade)
 * [Notes on Aqualink PDA only (non RS panels)](#PDA)
+* [Supported protocols (before you configure)](#Aqualink-Protocols)
 * [AqualinkD service configuration](#Configuration)
 * [AqualinkD serial logging](#Serial-Logger)
 * [AqualinkD WEB UI configuration](#Web-Config)
@@ -33,27 +34,30 @@
 # Computer
 ## Hardware - Computer<a name="computer"></a>
 
-Raspberry Pi Zero is the perfect device for this software but any Linux device with a USB connection will also work.  AqualinkD comes pre-compiled for Raspberry PI but, as the source is there, it can be compiled for any Linux device.
-All Raspberry PI's (except the Pi 3) are inherently unstable devices to be running 24/7/365 in default Linux configrations. This is due to the way they use CF card, a power outage will generally cause CF card corruption. My recommendation is to use what is called a "read only root" installation of Linux. Converting Raspbian to this is quite simple but will require some Linux knowledge. There are two methods; one uses overlayfs and if you are not knowledgeable in Linux this is the easiest option. There are a some downsides to this method on a PI, so my preferred method is to simply use tmpfs on it's own without overlayfs ontop, this is easier to setup initially, but will probably require a few custom things to get right as some services will fail. Once you are up and running you should research this topic.  There are plenty of resources and even some scripts that will do everything for you.  Below are two links that explain the process.
+Raspberry Pi Zero is the perfect device for this software but any Linux device with a USB connection will also work.  AqualinkD comes pre-compiled for Raspberry PI, but all the source is available and designed to be compiled on any Linux based OS with no external dependencies, making it very simple for compiled for any Linux device. Even if you have never compiled anything before. It's been tested on a myriad of different devices, so if your preference is something other than a Raspberry Pi Zero you will be fine as long as it can run Linux.
+
+All Raspberry PI's (except Pi4) are inherently unstable devices to be running 24/7/365 in default Linux configurations. This is due to the way the hardware address the CF card, a power outage will generally cause CF card corruption. Pi 4 have addressed the hardware limitation, more recent version of RaspberryOS have overcome this for all Pi version.
+
+To make this extremely stable installation, my recommendation is to use what is called a "read only root" installation of Linux. Converting Raspbian to this is quite simple but will require some Linux knowledge. There are two methods; one uses overlayfs and if you are not knowledgeable in Linux this is the easiest option. There are a some downsides to this method on a PI, so my preferred method is to simply use tmpfs on it's own without overlayfs ontop, this is easier to setup initially, but will probably require a few custom things to get right as some services will fail. Once you are up and running you should research this topic. My Pi Zero running AqualinkD has been running like this 24/7/365 for over 8 years without one failuer or CF corruption. There are plenty of resources and even some scripts that will do everything for you.  Below are two links that explain the process. 
 
 [Good overlayfs tutorial on PI Forums](https://www.raspberrypi.org/forums/viewtopic.php?t=161416)
 
-[My prefered way to impliment](https://hallard.me/raspberry-pi-read-only/)
+[My preferred way to impliment](https://hallard.me/raspberry-pi-read-only/)
 
 I have my own scripts to do this for me, and probably won't ever document or publish them, but thay are very similar to the 2nd link above.
 
-If your hardware supports booting of anything other than a CF card (like the Pi 3), I strongly suggest you use that options with some form of SSD.
+If your hardware supports booting of anything other than a CF card (like the Pi 3), I strongly suggest you use that options with some form of SSD as it's a lot easier then RO Root described above.
 
 #
 # RS485
 ## Hardware - Connecting RS485 to control panel<a name="RS485"></a>
 
 
-You will need a USB2RS485 adapter [This one is highly recomended](https://www.amazon.com/gp/product/B01HI9CMT2/ref=as_li_tl?ie=UTF8&camp=1789&creative=9325&creativeASIN=B01HI9CMT2&linkCode=as2&tag=aqualinkd-20&linkId=3df06631e1294f62257208f912951b1d). For more information on adapters and RS485 wiring [click here for RS485 overview and adapters](#RS485-adapters).  
-The adapter connects the computer running AqualinkD to the RS485 interface used by your pool equipment.  (If you have an inside controller / kaypad mounted on your wall this is usually the best place, if not, the outside control panel is the next best place).
-The simpliest configuration is to connect the data + and data - from the USB2RS485 adapter to the data + and data - lines of the RS485 interface of any piece of pool equipment.  Some USB adapters will have 3,4 or 6 connections, the 3rd is for ground, This can be important or problamatic depending on your specific install, and teh 4th power should generally not be used a USB2serial adapter. Standard RS485 pool equipment cable is 4 wires, (Data + & - and Power + & Ground -).
+You will need a USB2RS485 adapter [This one is highly recommended](https://www.amazon.com/gp/product/B01HI9CMT2/ref=as_li_tl?ie=UTF8&camp=1789&creative=9325&creativeASIN=B01HI9CMT2&linkCode=as2&tag=aqualinkd-20&linkId=3df06631e1294f62257208f912951b1d). For more information on adapters and RS485 wiring [click here for RS485 overview and adapters](#RS485-adapters).  
+The adapter connects the computer running AqualinkD to the RS485 interface used by your pool equipment.  (If you have an inside controller / keypad mounted on your wall this is usually the best place, if not, the outside control panel is the next best place).
+The simplest configuration is to connect the data + and data - from the USB2RS485 adapter to the data + and data - lines of the RS485 interface of any piece of pool equipment.  Some USB adapters will have 3,4 or 6 connections, the 3rd is for ground, This can be important or problematic depending on your specific install, and the 4th power should generally not be used a USB2serial adapter. Standard RS485 pool equipment cable is 4 wires, (Data + & - and Power + & Ground -).
 The wire colors will depend on your installation, and label colors have changed over the years so it is hard to tell you exactly what colors to connect to.  You should get your pool equipment manual and check but below is the most common information.
-The control panel will have a 4 post connector at the top right, (some will have 2). This is the RS485 interface.  The wire colors will be labeled but not with what they actually do.  This is usualy (Green, Yellow, Black, Red).
+The control panel will have a 4 post connector at the top right, (some will have 2). This is the RS485 interface.  The wire colors will be labeled but not with what they actually do.  This is usually (Green, Yellow, Black, Red).
 
 ![](https://raw.githubusercontent.com/wiki/sfeakes/AqualinkD/panel-jandy.png)
 
@@ -69,7 +73,7 @@ Pins are usually as follows
 ###Note on wire.
 The wire and connections are very critical to getting a clean signal, if you get a lot of "checksum errors" in the logs this is usually due to wiring problems.
 
-Recomended wire is 24AWG twisted pair. Complete info is in below paragraph taken from [RS Cable Selection](http://www.bb-elec.com/Learning-Center/All-White-Papers/Serial/Cable-Selection-for-RS422-and-RS485-Systems/Cable-Selection-for-RS-422-and-RS-485-Systems.PDF)
+Recommended wire is 24AWG twisted pair. Complete info is in below paragraph taken from [RS Cable Selection](http://www.bb-elec.com/Learning-Center/All-White-Papers/Serial/Cable-Selection-for-RS422-and-RS485-Systems/Cable-Selection-for-RS-422-and-RS-485-Systems.PDF)
 
 The RS-422 specification recommends 24AWG twisted pair cable with a shunt capacitance of 16 pF per foot and 100 ohm characteristic impedance. While the RS-485 specification does not specify cabling, these recommendations should be used for RS-485 systems as well.
 
@@ -171,12 +175,12 @@ sudo make install
 # Make
 ## Make AqualinkD<a name="make"></a>
 
-Makefile should be self explnatory.  
-AqualinkD has got quite large with all the options available to support different panels, while it run's just fine on RaspberryPi, there are some options you can use to reduce it's memory footprint  CPU cycles and generally strip out a lot of unneeded logic. It's recomended to turn off any of the below if they are not needed for your specific setup, Simply edit the Makefile :-
+Makefile should be self explanatory.  
+AqualinkD has got quite large with all the options available to support different panels, while it runs just fine on RaspberryPi, there are some options you can use to reduce its memory footprint  CPU cycles and generally strip out a lot of unneeded logic. It's recommended to turn off any of the below if they are not needed for your specific setup, Simply edit the Makefile :-
 * AQ_RS16
   * This is to support RS16 panels, no need for any other panels
 * AQ_PDA
-  * PDA protocol, not needed unles you have PDA only panel
+  * PDA protocol, not needed unless you have PDA only panel
 * AQ_ONETOUCH
   * OneTouch protocol.
 * AQ_IAQTOUCH
@@ -186,11 +190,11 @@ AqualinkD has got quite large with all the options available to support differen
 # Version 2
 ## Special notes on AqualinkD V2.x.x<a name="Version_2"></a>
 
-First a note. V2.x update has been a long time coming and I know a lot of people have been anxiously awaiting it and probably given up on it coming at all.  There have been several reasons for the delay; none worth going into except the hardware reason. Since I have no VSP's or even a control panel that can support VSP, this has been a huge challenge as I'm working, kind of blind, on the protocols and how the panel controls the pumps. The current way this is implimented is sub-optimal and quite slow. Basically (as you'll see from below) I need to mimic a OneTouch control panel and at the same time mimic a RS all button panel, both over the same RS485 adapter. I know there is a protocol that would be far faster and way less complicated, but without a panel to code against I simply can't go much further. I do thank those of you who have offered using RDP/VNC/SSH access to their systems, but really this kind of protocol debugging takes many many hours of just putting it on a test-bench and working out everything that happens when you do certain things. Once you get it to a certain state, (as has happened with the PDA protocol), others can finish the development who have the appropriate panels to test against, but you need to get that first state out there.
+First a note. V2.x update has been a long time coming and I know a lot of people have been anxiously awaiting it and probably given up on it coming at all.  There have been several reasons for the delay; none worth going into except the hardware reason. Since I have no VSP's or even a control panel that can support VSP, this has been a huge challenge as I'm working, kind of blind, on the protocols and how the panel controls the pumps. The current way this is implemented is sub-optimal and quite slow. Basically (as you'll see from below) I need to mimic a OneTouch control panel and at the same time mimic a RS all button panel, both over the same RS485 adapter. I know there is a protocol that would be far faster and way less complicated, but without a panel to code against I simply can't go much further. I do thank those of you who have offered using RDP/VNC/SSH access to their systems, but really this kind of protocol debugging takes many many hours of just putting it on a test-bench and working out everything that happens when you do certain things. Once you get it to a certain state, (as has happened with the PDA protocol), others can finish the development who have the appropriate panels to test against, but you need to get that first state out there.
 
-In supporting this VSP release, I had to completely change all of the underlying communication aqualinkd uses with the control panel, and I didn't really realise just how many newances are coded into that communication to support all the different versions, and more importantly specifics for all the different implimentations over the years. There are an absolute ton of errors that get generated on the RS485 bus depending on your specific install, and coding around them is challanging. So, it's taken me literally 100's of hours of testing and writing test harnesses & simulation protocols to test it all, and I'm 100% sure I've missed a few things.
+In supporting this VSP release, I had to completely change all of the underlying communication aqualinkd uses with the control panel, and I didn't really realize just how many nuances are coded into that communication to support all the different versions, and more importantly specifics for all the different implementations over the years. There are an absolute ton of errors that get generated on the RS485 bus depending on your specific install, and coding around them is challenging. So, it's taken me literally 100's of hours of testing and writing test harnesses & simulation protocols to test it all, and I'm 100% sure I've missed a few things.
 
-Anyway, in writing all this, I've realised that I really can't take AqualinkD much further without buying some different control panels to test against and therefor work out some better protocols to support some of the extended functionality like VSP. I've always thought that once my panel dies, I'll just design/build my own as it would be way cheaper, but that doesn't really help the community & AqualinkD. So, if you want to see this project go much further please donate and mark it (future development) and I'll ear mark it to buy some panels. (As an example, used, these boards usually go between $250~500 on ebay). Or if anyone has any RS panels that are in somewhat working condition that are REV (N, P, Q, QQ) or higher, ie (the 50 pin socket) that they no longer need, please contact me. 
+Anyway, in writing all this, I've realized that I really can't take AqualinkD much further without buying some different control panels to test against and therefor work out some better protocols to support some of the extended functionality like VSP. I've always thought that once my panel dies, I'll just design/build my own as it would be way cheaper, but that doesn't really help the community & AqualinkD. So, if you want to see this project go much further please donate and mark it (future development) and I'll ear mark it to buy some panels. (As an example, used, these boards usually go between $250~500 on ebay). Or if anyone has any RS panels that are in somewhat working condition that are REV (N, P, Q, QQ) or higher, ie (the 50 pin socket) that they no longer need, please contact me. 
 
 And to all that have already donated, I really do appreciate it, please don't feel like you need to donate again, I'm not trying to guilt anyone into doing anything.
 <br><br>
@@ -283,10 +287,18 @@ PDA only panels are supported in AqualinkD but there are limitations :-
     * Putting the control panel into Service mode seems to kill AqualinkD when in PDA mode.
 
 #
+# Aqualink Protocols
+##  Quick understanding of Jandy Protocols<a name="qualink-Protocols"></a>
+
+Depending on the version, Jandy control panels can accept input commands on 5 known protocols, these are names after the device they support. AllButton, OneTouch, AqualinkTouch, PDA & RS SerialAdapter. Ignoring PDA (explained below) Each one of these protocols has it's good and bad points, only AqualinkTouch support the full range of panel features but it's also the newest and their for only supported on the fewest(or latest) amount of panels. The one protocol that every panel supports is AllButton, it's also the second fastest protocol (unless you need to program something). So the main AqualinkD code is around this protocol so we can support the widest range of panels. But since the AllButton protocol can be slow in some instances, and it doesn't support Variable Speed Pumps or ChemLink, AqualinkD will make use of other protocols (if you enable and configure them correctly). Hence AqualinkD can also use the other 3 protocols at the same time as using AllButton. The fastest and best protocol by a long way is RS SerialAdapter but this also supports the fewest features. So it's always good to enable `rssa_device_id` in the configuration to make use of this. Setting & Retreiving Pool/Spa Heater setpoints, retreiving status information on RS12/16 panels will now be instant. Enabeling OneTouch or AqualinkTouch is necessary for VSP or Chemlink support, AqualinkTouch can very signtly speed up setting SWG, time & Color Light modes but unless you have a specific need (ie VSP / Chemlink) they don't give you much. (But this may change in the future). AqualinkTouch is much prefered over OneTouch.
+
+PDA Only panels.
+At some point, Jandy decided to sell a stripped-down panel (functionality-wise) with a PDA looking device to control it. These panels will ONLY support the PDA protocol, where as RS panels will support all protocols. But this protocol is a real headache and very slow. Strangly enough the OneTouch protocol is clearley the next itteration of the PDA protocol, and far more stable. AqualinkD can be set in PDA only mode, and it will do most things, but it is very slow and error prone compared to the other protocols, and very difficult to fully test in any of the hardware I have available. So this is also not the focus protocol of AqualinkD
+#
 # Configuration
 ## AqualinkD service configuration<a name="AqualinkD"></a>
 
-If you have more than one wired keypad or PDA only, then go to the [Serial Logging](#serial_log) section below to find a good device ID.
+If you have more than one wired keypad or PDA only, then go to the [Serial Logging](#Serial-Logger) section below to find a good device ID.
 
 First stop the service if it's running.
 ```
@@ -367,12 +379,12 @@ The ID for rssa_device_id settings, This is for V2.2.1 and above ONLY. If you do
 rssa_device_id=0x48
 ```
 
-The ID for extended settings, This is for V2.x ONLY.  
+The ID for extended settings, This is for V2.x and above ONLY.  
 These are to enable Variable Speed Pump information, Chemlink, (one touch macros) & Extended Progamming.  
 Do not enable this if you don't need it, you'll just waste memory and cpu cycles.  
 Valid ID's are 0x40, 0x41, 0x42 & 0x43. for OneTouch.   
 Valid ID's are 0x30, 0x31, 0x32 & 0x33. for Aqualink Touch.  
-[Serial Logging](#serial_log) will tell you ID's that are free.  
+[Serial Logging](#Serial-Logger) will tell you ID's that are free. Aqualink Touch is prefered over OneTouch if your panel supports both.
 ```
 extended_device_id=0x41
 ```
@@ -628,7 +640,7 @@ If using PDA mode, PDA Labels below are of the utmost importance, the PDA labels
 
 `button_xx_pumpID`, If you have a Variable Speed Pump, then assign the RS485 ID to the button below so RPM/GPH/WATTS are displayed.  
 Format is button_01_pumpID=0x60.   Leave blank/comment out if you don't have a VSP.  
-If you don't know your VSP ID, you can use [Serial Logging](#serial_log) to find it.  
+If you don't know your VSP ID, you can use [Serial Logging](#Serial-Logger) to find it.  
 * Pentair pump ID's are 0x60 to 0x6F so (0x60, 0x61 0x61, 0x62, 0x64, 0x65, 0x66, 0x67, 0x68, 0x69, 0x6A, 0x6B, 0x6C, 0x6D, 0x6E, 0x6F)  
 * Jandy pump ID's are 0x78, 0x79, 0x7A, 0x7B  
 
@@ -752,7 +764,7 @@ Make note of the Jandy Control Panel Model, you will need that for aqualinkd con
 
 Note, if you have a lot of devices on your RS485 buss then you will need to increase the number of packets to log to find a good ID.  `-p 2000` is usually enough for busy RS485 buss's.
 
-Command like options for serial_ligger are :-
+Command line options for serial_ligger are :-
 ```
 -d        (print out every packet)
 -p 1000   (log 1000 packets, default is 200, 0 will run indefinatly until you press CRTL-C)
