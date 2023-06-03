@@ -27,7 +27,8 @@
 * [Generic configuration (Alexa, Google, Smartthings etc)](#Generic)
 * [API configuration](#API)
 * [MQTT configuration](#MQTT)
-## Supporting optional equipment
+## Debug & Supporting optional equipment
+* [AqualinkD debugging & logging](#AqualinkD-debugging)
 * [How to log RS485 information for supporting optional equipment](#RS485-Logging)
 
 
@@ -1246,14 +1247,14 @@ Go to the [AqualinkD serial logging](#serial_log) section of this Wiki for more 
 # RS485 Logging
 ## RS485-Logging<a name="RS485-Logging"></a>
 ### Preamble 
-At present AqualinkD will do everything a RS6/8/12 keypad can do as this is the protocol it mimics. But there are sometimes a few other pieces of equiptment on the RS485 bus that are also sending information to the control panel, that the control panel will either not fully support or not support with a RS6 keypad.  For instance Salt Water Generator (SWG) sends far more information to the control panel, than the control panel sends the RS6 keypad about the SWG. In this case, AqualinkD watches these messages so it can have a complete and upto date information about a SWG. At the moment, it's only SWG that AqualinkD can do this for. I'd like to do this for all other devices like Variable Speed Pumps, Chemical Feeders, Heat Pumps etc, but without personally having these devices to play with, I'll need the help of the comunity, so that's what this section is for.
+At present AqualinkD will do everything a RS6/8/12 keypad can do as this is the protocol it mimics. But there are sometimes a few other pieces of equipment on the RS485 bus that are also sending information to the control panel, that the control panel will either not fully support or not support with a RS6 keypad.  For instance, Salt Water Generator (SWG) sends far more information to the control panel, than the control panel sends the RS6 keypad about the SWG. In this case, AqualinkD watches these messages so it can have a complete and upto date information about a SWG. At the moment, it's only SWG that AqualinkD can do this for. I'd like to do this for all other devices like Variable Speed Pumps, Chemical Feeders, Heat Pumps etc, but without personally having these devices to play with, I'll need the help of the community, so that's what this section is for.
 
 ### How to log and request support for equiptment.
-First of all, don't expect this to hapen over night, I'll usually need logs from several different people for each device, and maybe multiple sets.
+First of all, don't expect this to happen over night, I'll usually need logs from several different people for each device, and maybe multiple sets.
 There are 3 main steps to follow
 1. Set AqualinkD to log the RS485 information.
-2. Record what you actually did with the equiptment.
-3. Post it to the forum. [AqualinkD RS485 Logging & New Equiptment sub forum](http://aqualinkd.freeforums.net/board/7/rs485-logging-new-equiptment)
+2. Record what you actually did with the equipment.
+3. Post it to the github discussion board. [AqualinkD discussion board](https://github.com/sfeakes/AqualinkD/discussions)
 
 Details on each step
 
@@ -1262,12 +1263,60 @@ Details on each step
    1. Each time you start AqualinkD a log file will be created `/tmp/RS485.log`. AqualinkD will overwrite this file every time it starts, and for speed will "lazy write" to the file. This means you have to stop AqualinkD for the complete information to be written. So please remember to move/rename it each time you start AqualinkD.
 
 2. Run through a series of small commands recording everything you can.
-    1. In general, you will need to start AqualinkD, change something on the equiptment and stop AqualinkD. Keep logs in as many and as small changes as possible. for example, if logging a Variable Speed pump (VSP), the below would be very useful.
+    1. In general, you will need to start AqualinkD, change something on the equipment and stop AqualinkD. Keep logs in as many and as small changes as possible. for example, if logging a Variable Speed pump (VSP), the below would be very useful.
         1. Start AqualinkD, turn VSP on, record what RPM / Watts, stop VSP, stop AqualinkD. Save log and information.
         2. Start AqualinkD, turn VSP on, record what RPM / Watts, change RPM, record what RPM / Watts, stop VSP, stop AqualinkD. Save log and information.
         2. Start AqualinkD, turn VSP on, record what RPM / Watts, change RPM (different RPM than before), record what RPM / Watts, stop VSP, stop AqualinkD. Save log and information.
-3. The logs might be quite large, so zip them up and post them to the forum. Please be aware that without detailed information of what you did / what was reported the logs are not very uesful.
-[AqualinkD RS485 Logging & New Equiptment sub forum](http://aqualinkd.freeforums.net/board/7/rs485-logging-new-equiptment)
+3. The logs might be quite large, so zip them up and post them to the forum. Please be aware that without detailed information of what you did / what was reported the logs are not very useful.
+[AqualinkD discussion board](https://github.com/sfeakes/AqualinkD/discussions)
+
+
+#
+# AqualinkD debugging & logging
+## AqualinkD debugging<a name="AqualinkD-debugging"></a>
+### Preamble 
+
+In full debug or serial debug mode AqualinkD will spit out a ton of information, most of which is probably not relevant to what you are trying to do. As such, you can set certain parts of AqualinkD into debug mode and leave other parts in normal logging.
+First understand the normal logging options below, this will set the base level of logging. You ONLY select / uncomment one of these levels.
+```
+#log_level=DEBUG_SERIAL
+#log_level=DEBUG
+#log_level=INFO
+#log_level=NOTICE
+log_level=WARNING
+#log_level=ERROR
+```
+
+Next you can put specific areas of AqualinkD into DEBUG mode, while leaving all others in the mode above. You can select / uncomment MULTIPLE of these.
+```
+#debug_log_mask = 1    // AQUA_LOG Aqualink general debug
+#debug_log_mask = 2    // NET_LOG network utils debug
+#debug_log_mask = 4    // AQRS_LOG AqualinkRS debug (general information fro panel)
+#debug_log_mask = 8    // ONET_LOG Onetouch debug
+#debug_log_mask = 16   // IAQT_LOG iAqualink debug
+#debug_log_mask = 32   // PDA_LOG  PAD debug
+#debug_log_mask = 64   // RSSA_LOG RS Serial Adapter debug
+#debug_log_mask = 128  // DJAN_LOG Jandy device debug (SWG, VSP, etc)
+#debug_log_mask = 256  // DPEN_LOG Pentair debice debug (VSP)
+#debug_log_mask = 512  // RSSD_LOG Serial Connection debug
+#debug_log_mask = 1024 // PROG_LOG Programming debug
+#debug_log_mask = 2048 // DBGT_LOG Debug timing information
+#debug_log_mask = 4096 // TIMR_LOG Timer & Scheduler debug
+```
+
+`debug_log_mask = 512  // RSSD_LOG` Will be like setting SERIAL_DEBUG, but you will only get RS485 messages and not put the rest of AqualinkD in DEBUG mode. If you are interested in a specific RS485 device only, then you can filter the messages further with the below, and is will only print RS485 messages from (and AqualinkD messages to) that specific ID. Only ONE ID is supported.
+```
+RSSD_LOG_filter = 0x48
+```
+
+Also don't forget the below options to log all RS485 information. (None of the above-mentioned settings will effect how these setting log).
+```
+# All RS485 Information will be written to /tmp/RS485.log & /tmp/RS485_raw.log respectively
+debug_RSProtocol_packets = no  // Information will be formatted as AqualinkD decodes the bytes into packets.
+debug_RSProtocol_bytes = no    // Raw byte bump of everything read.
+```
+
+
 
 
 #
