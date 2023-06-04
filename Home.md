@@ -1080,13 +1080,13 @@ Example PUT to turn on the filter pump.
 curl -X PUT -d value=1  "localhost/api/Filter_Pump/set"
 curl -X PUT -d '{"value":"1"}'  "localhost/api/Filter_Pump/set"
 ```
-Many devices have other options can can be set, you address these in the URI, for example to set the filter pump RPM, you use the below
+Many devices have other options can be set, you address these in the URI for example, to set the filter pump RPM, you use the below
 ```
 Example PUT to set the filter pump RPM.
 curl -X PUT -d value=2895  "localhost/api/Filter_Pump/RPM/set"
 curl -X PUT -d '{"value":"2895"}'  "localhost/api/Filter_Pump/RPM/set"
 ```
-Below is a list of the URI's than can be used.
+Below is a list of the URI's that can be used.
 ```
 On Off commands. (value 1=on, 0=off)
 /api/Filter_Pump/set
@@ -1124,27 +1124,24 @@ Timers can be set on anything with on/off
 /api/Filter_Pump/timer/set    (value in minutes, will turn device on wait x min turn device off)
 ```
 
+
 You can also open a websocket and receive realtime status updates. The status json will be posted to this socked every time it changes. You can also post json commands over the websocket, but this is NOT recomended. This is reserved for the webUI and as such does change between releases. If you do want realtime updates, MQTT is the prefered method. 
 ```
 curl -i -N -H "Connection: Upgrade" -H "Upgrade: websocket" -H "Host: localhost" -H "Sec-WebSocket-Key: SGVsbG8sIHdvcmxkIQ==" -H "Sec-WebSocket-Version: 13" http://aqualinkd.ip:port
 ```
-For the moment, you can also use GET, but this is not recomended. 
-```
-Example GET
-http://aqualinkd.ip:port/api/Filter_Pump/set?value=1
-```
+
 
 #
 # MQTT
 ## MQTT<a name="MQTT"></a>
 
-Aqualinkd supports generic MQTT implimentations, as well as specific Domoticz one described above.
+Aqualinkd supports generic MQTT implementations, as well as specific Domoticz one described above.
 To enable, simply configure the main topic in `aqualinkd.conf`. 
 
 ```mqtt_aq_topic = aqualinkd```
 
-Then status messages will be posted to the sub topics listed below, with appropiate information. Each button uses the standard Aqualink RS controller name, so Aux_1 might be your poool light.
-Note, all Temperatures will be in C, if you have your pool controler configured to F aqualinkd will automatically do the conversion.
+Then status messages will be posted to the sub-topics listed below, with appropriate information. Each button uses the standard Aqualink RS controller name, so Aux_1 might be your pool light.
+Note, all Temperatures will be in C, if you have your pool controller configured to F aqualinkd will automatically do the conversion.
 ```
 Device state information. Devices <Buttons> will be a 1 or 0 for state. 1=on 0=off
 aqualinkd/Filter_Pump
@@ -1179,9 +1176,9 @@ aqualinkd/SWG/PPM                   ( SWG Parts Per Million i.e. 3100)
 aqualinkd/SWG/Percent_f             (since we use a homekit thermostat for SWG and use degC as %, we need to pass degF for US phone)
 aqualinkd/SWG/fullstatus            (0 on, 1 no flow, 2 low salt, 4 high salt, 8 clean cell, 9 turning off, 16 high current, 32 low volts, 64 low temp, 128 check PCB, 255 off)
 aqualinkd/CHEM/pH                   (pH reading if Chemlink installed)
-aqualinkd/CHEM/pH_f                 (since we use a homekit temperature for pH and use degC as %, we need to pass degF for US phone)
+aqualinkd/CHEM/pH_f                 (since we use a homekit temperature for pH and use degC as pH, we need to pass degF for US phone)
 aqualinkd/CHEM/ORP                  (ORP reading if Chemlink installed)
-aqualinkd/CHEM/ORP_f                (since we use a homekit temperature for pH and use degC as %, we need to pass degF for US phone)
+aqualinkd/CHEM/ORP_f                (since we use a homekit temperature for pH and use degC as ORP, we need to pass degF for US phone)
 aqualinkd/Battery                   (0 Low, 1 Ok. State of the 9v battery in the RS control panel.)
 aqualinkd/Service_Mode              (0 off, 1 on, 2 timeout mode)
 aqualinkd/Alive                     (Last Will Message, 0 = aqualinkd offline, 1 = aqualinkd alive)
@@ -1194,7 +1191,8 @@ aqualinkd/Aux_?/Watts               (<?=1 to 7>. If Aux_? is assigned to a VSP p
 aqualinkd/Aux_?/GPM                 (<?=1 to 7>. If Aux_? is assigned to a VSP pumpID and information is available)
 ```
 
-To turn something on, or set information, simply add `set` to the end of the above topics, and post 1 or 0 in the message for a button, or a number for a setpoint. Topics Aqualinkd will act on. (Freeze_Protect does not support changing state, you can only change the setpoint) 
+To turn something on, or set information, simply add `set` to the end of the above topics, and post 1 or 0 in the message for a button, or a number for a setpoint. Topics Aqualinkd will act on. (Freeze_Protect does not support changing state, you can only change the setpoint)
+
 ```
 aqualinkd/Filter_Pump/set
 aqualinkd/Spa_Mode/set
@@ -1230,18 +1228,79 @@ Example that would turn on the filter pump
 aqualinkd/Filter_Pump/set 1
 ```
 
+Since AqualinkD supports chemical feeders but many use their own, you can set the pH and ORP values from external sources (rather than RS485), this way you'll get the values in the AqualinkD web UI / Homekit / etc.  You set these in the exact same way as the above, either MQTT or HTTP, and you just use the set option
+```
+Using curl to do http put
+curl -X PUT -d '{"value":"7.5"}'  "localhost/api/CHEM/pH/set"
+
+Using mosquitto_pub to post MQTT message
+mosquitto_pub -t aqualinkd/CHEM/pH/set -m 7.2
+```
+
 #
 # Common Problems
 ## Common Problems<a name="Problems"></a>
 
-#### Checksum
+### <li> Checksum
 By far the most common problem is checksum errors, and these are usually due to wiring quality.  
 
-If you are having issues of AqualinkD not being responsive too commands or not retreiving correct information from control panel, it is usually due to the quality of data that can be retreived off the RS485 bus.
+If you are having issues of AqualinkD not being responsive to commands or not retrieving correct information from control panel, it is usually due to the quality of data that can be retrieved off the RS485 bus.
 
 Look in the logs, if you see lots of checksum errors this is what's causing it. Checksum errors are caused by one of two things, a conflicting device on the RS485 bus or bad wiring.  Use the serial_logger to find out which.  If the serial_logger does not show checksum errors, then it's usually a conflicting device that causing the errors, if you see checksum errors in the serial_loger then it's usually a wiring issue. Replacing the USB2RS485 adapter would be the other problem.
 Go to the [AqualinkD serial logging](#serial_log) section of this Wiki for more information.
 
+### <li> Salt Water Generator bouncing to 0% and back.
+This can happen for multiple reasons. The most common is wiring, the second most common is a VSP pump loosing connection (again sometimes wiring). This has only been reported with Pentair VSP (not Jandy VSP), if the control panel looses connection from the pump it will set the SWG to 0%, then back to it's previous % once the connection is back. I assume it does this to be safe since doesn't know the pump state. The control panel will activly hide this bounce to 0 and back from and devces (like keypads / PDA / iAqualink etc), since AqualinkD reads the SWG messages directly, it shows this bounce.  Usually it's no thing to worry about, but their are two config options you can use to hide this. One turn off reading SWG messages directly `read_RS485_swg = no`, this will make AqualinkD read the % from the control panel, which hides the bounce. Two use the option `swg_zero_ignore_count = 20`, that will make AqualinkD read 0% for 20 consecutive messages before it shows 0%.
+
+### <li> Salt Water Generator beeping (usually with above bounce)
+Again the most common cause is wiring.  There is one reported case of this happening (that wasn't fixed by wiring) and I think it may be covered in the next section.
+
+### <li> Understanging how RS458 with USB works
+RS485 protocol basically works by 
+* The master (control panel) sending a message with a specific device ID in it.
+* The master then expects an acknowledgment reply from that device within a specific time period (~40ms).
+* The master then send another message to a different ID (and again expect a reply). 
+* If the device doesn't reply, it assumes it's dead. 
+
+So if a device reply's too late, ie the master has already sent the next message, the device is replying to the wrong message, and this can cause havoc on the control panel.<br>
+Pentair protocol has a TO and FROM ID's in each message, I assume to overcome this problem, so if a message is out of order, the master can figure it out. Jandy protocol only has a TO ID in the message, so has no way to tell the message was delivered late.<br>
+Ontop of this, when you have Pentair devices (like SWG) on the same bus as Jandy (which is supported), the messages can become embedded in eachoter and out of sinc, This leeds to the SWG bouncing to 0% problem mentioned above of.
+
+Since RS485 doesn't support read & write at the same time, but USB devices do, the USB2RS485 devices have to manage this some how. Without going into details of how they overcome this, the FTDI converters seem to work the best. These devices also have to buffer the read & write, as does the linux kernel (and device driver) before AqualinkD even receives the message.  So with all this buffering that can happen, but with the control panel expecting a reply in under 20ms, that usually doesn't leave much room for error. Usually, AqualinkD will read calculate what to do and write the reply in under 2ms, then with buffering in linux / device it totals about 10ms. I have tested many USB2RS485 converters and some will take 20ms or longer simply to receive the message and post to kernel, and that's before AqualinkD receives it. So in those cases, there can be issues.
+But if ANYTHING is taking up CPU or other USB bandwidth this can have a dramatic effect on messages being sent in time.
+
+So if you believe you are hitting these problems, there are a few things to check.
+* Make sure you have a FTDI USB2RS485 adapter (not clone), little more detail here [adapters](#RS485-adapters)
+* Check the kernel sees it as FTDI adapter, and has loaded the right driver, 
+  * As of AqualinkD 3.2.0f if you see the below message when AqualinkD starts up, you are good.
+    * ```RS Serial: Port /dev/ttyUSB0 low latency mode is set```
+  * If you see either of the below, it's not so good.
+    * ```Doesn't look like your USB2RS485 device (/dev/ttyUSB0) supports low latency, this might cause problems on a busy RS485 bus```
+    * ```Unable to set port (/dev/ttyUSB0) to low latency mode```
+* Check your Pi hasn't been throttled or seen undervolt. AqualinkD provides a script in the extras directory you can run to check this
+    * if you see ERROR in any of the below lines, that needs to be fixed.
+```
+sudo ./extras/pi_health.sh 
+CPU temperature: 47.6
+CPU Voltage: 1.3500
+Undervolt : OK
+Undervolt history : OK
+Throttled : OK
+Throttled history : OK
+Frequency Capped : OK
+Frequency Capped history : OK
+```
+* Make sure you don't have anything running (or cron jobs) that take considerable CPU or USB bus time, on all pi's before the 4 that can be hard since a ton of stuff is built into the broadcom USB chip.  If things happen on a regular bases (like on the hour) this can be the problem.
+
+* As or AqualinkD 3.2.0f, their are two config option that you can play with. These won't fix the problem, but might help highlight the source of the issue. <b>Both of these should be considered expermental.</b> And it's best not to use both at the same time.
+  * `prioritize_ack = yes` This will send the Acknoligment before AqualinkD process the message.
+  * `serial_readahead_b4_write = yes` This will read / clean out any kernel buffering before sending, it will simply highlight an issue, it will not fix it. If you see the below message in the logs, AqualinkD was about to send a message after it should have.
+    * ```ERROR on RS485, AqualinkD was too slow in replying to message! (please check for performance issues)```
+
+The serial_logger will let you know how fast your bus is (this will depend on how many devices you have), but below is an average bus. As you can see, that averages 45ms between each message.
+```
+RS Serial: RS485 interface received 600 packets in 28 seconds (~21.43 Msg/Sec)
+```
 
 #
 # RS485 Logging
@@ -1320,62 +1379,6 @@ debug_RSProtocol_bytes = no    // Raw byte bump of everything read.
 
 
 #
-## Deprecated API v1 <a name="API V1"></a>
-## Here for referance only, please do not code against this version.
-he following URL is an example of how to turn the pump on
-```
-http://aqualinkd.ip.address:port?command=Filter_Pump&value=on
-```
-each button ie command=xxxxx uses the default Aqualink name, and the value=xx is simply on or off. Valid options for command are :-
-```
-Filter_Pump
-Spa_Mode
-Aux_1
-Aux_2
-Aux_3
-Aux_4
-Aux_5
-Aux_6
-Aux_7
-Pool_Heater
-Spa_Heater
-Solar_Heater
-```
-
-There are a few extended commands that will set Heater setpoints, Salt Water Generator %, and light mode (if configured), these are in the same form only the value is a number not a on/off
-```
-http://aqualinkd.ip.address:port?command=pool_htr_set_pnt&value=95
-```
-```
-spalightmode
-poollightmode
-swg_percent
-pool_htr_set_pnt
-spa_htr_set_pnt
-frz_protect_set_pnt
-
-# New in V2.0.0, Change Pump RPM/GPM. value= will be RPM or GPM depending on pump config.
-Pump_1
-Pump_2
-Pump_3
-```
-To get status that can be passed by any smart hub use the below url, a JSON string with the state of each device and current temprature will be returned.
-Both return similar information, the `devices` will simply return more, but be harder to pass.  So pick which suits your configuration better.
-```
-http://aqualinkd.ip.address:port?command=status
-or
-http://aqualinkd.ip.address:port?command=devices
-```
-The status of any device can be :-
-```
-on
-off
-enabled     -> (for heaters, they are on but not heating)
-flash       -> (delayed On or Off has been inicitated by the control panel)
-```
-#
-
-#
 # Panel Version and Protocols
 ## Notes on Panel Version and Protocols <a name="PanelVersionandProtocols"></a>
 
@@ -1447,7 +1450,7 @@ There are a few main problems areas that you should have a basic understanding o
 
 ### Wiring and Termination
 
-Below is a basic diagram of RS485 bus
+Below is a basic diagram of RS485 bus<br>
 ![x](https://raw.githubusercontent.com/wiki/sfeakes/AqualinkD/RS485-wiring.png)
 
 As you can see, each device is connected to 3 wires (Data+, Data- & Ground), and there is a termination resistor at each end of the wiring (or bus).  
