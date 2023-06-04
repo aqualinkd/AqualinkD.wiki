@@ -1272,7 +1272,7 @@ But if ANYTHING is taking up CPU or other USB bandwidth this can have a dramatic
 So if you believe you are hitting these problems, there are a few things to check.
 * Make sure you have a FTDI USB2RS485 adapter (not clone), little more detail here [adapters](#RS485-adapters)
 * Check the kernel sees it as FTDI adapter, and has loaded the right driver, 
-  * As of AqualinkD 3.2.0f if you see the below message when AqualinkD starts up, you are good.
+  * As of AqualinkD 3.2.0f if you see the below message when AqualinkD starts up, you are good. (Or at least the kernal is identifying the adapter as FTDI)
     * ```RS Serial: Port /dev/ttyUSB0 low latency mode is set```
   * If you see either of the below, it's not so good.
     * ```Doesn't look like your USB2RS485 device (/dev/ttyUSB0) supports low latency, this might cause problems on a busy RS485 bus```
