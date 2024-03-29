@@ -14,6 +14,7 @@
 * [AqualinkD serial logging](#Serial-Logger)
 * [AqualinkD WEB UI configuration](#Web-Config)
 * [AqualinkD Scheduler](#Scheduler)
+* [AqualinkD Manager](#AQManager)
 * [Common Problems](#Common-Problems)
 * [Notes on Panel versions & protocols](#Panel-Version-and-Protocols)
 * [RS485 protocol, wiring & adapters](#RS485-adapters)
@@ -822,7 +823,7 @@ Their are also plenty of resources online that explain cron scheduling.
 
 #
 # AqualinkD Manager
-## AqualinkD Manager (from version 2.3.3)<a name="aqmanager"></a>
+## AqualinkD Manager (from version 2.3.3)<a name="AQManager"></a>
 
 Access AqualinkD Manager using aqmanager.html (example URL below)
 http://aqualink.ip.address/aqmanager.html
