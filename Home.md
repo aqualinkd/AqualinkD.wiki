@@ -819,6 +819,24 @@ cron is an extremely powerful scheduler, that supports a full calendar year and 
 
 Their are also plenty of resources online that explain cron scheduling.
 
+
+#
+# AqualinkD Manager
+## AqualinkD Manager (from version 2.3.3)<a name="aqmanager"></a>
+
+Access AqualinkD Manager using aqmanager.html (example URL below)
+http://aqualink.ip.address/aqmanager.html
+
+### AQManager is in expermental release at the moment
+It's purpose is to control and configure AqualinkD without the need of manually editing the configuration files.
+At present you can re-start aqualinkd, change logging parameters, down load logs, run serial logger.
+Below is an example.
+![](https://raw.githubusercontent.com/wiki/sfeakes/AqualinkD/aqmanager.png)
+
+Logging options
+* Log Level -> This changes the entire AqualinkD logging to the selected level
+* Debug Mask -> This will set a specific subsystem of AqualinkD into debug logging.  ie `RS Serial` will just put the RS485 serial comunication into debugging mode.
+
 #
 ## HomeKit<a name="HomeKit"></a>
 
@@ -1264,7 +1282,7 @@ RS485 protocol basically works by
 
 So if a device reply's too late, ie the master has already sent the next message, the device is replying to the wrong message, and this can cause havoc on the control panel.<br>
 Pentair protocol has a TO and FROM ID's in each message, I assume to overcome this problem, so if a message is out of order, the master can figure it out. Jandy protocol only has a TO ID in the message, so has no way to tell the message was delivered late.<br>
-Ontop of this, when you have Pentair devices (like SWG) on the same bus as Jandy (which is supported), the messages can become embedded in eachoter and out of sinc, This leeds to the SWG bouncing to 0% problem mentioned above of.
+Ontop of this, when you have Pentair devices (like VSP) on the same bus as Jandy (which is supported), the messages can become embedded in each other and out of sync, This leads to the SWG bouncing to 0% problem mentioned above.
 
 Since RS485 doesn't support read & write at the same time, but USB devices do, the USB2RS485 devices have to manage this some how. Without going into details of how they overcome this, the FTDI converters seem to work the best. These devices also have to buffer the read & write, as does the linux kernel (and device driver) before AqualinkD even receives the message.  So with all this buffering that can happen, but with the control panel expecting a reply in under 20ms, that usually doesn't leave much room for error. Usually, AqualinkD will read calculate what to do and write the reply in under 2ms, then with buffering in linux / device it totals about 10ms. I have tested many USB2RS485 converters and some will take 20ms or longer simply to receive the message and post to kernel, and that's before AqualinkD receives it. So in those cases, there can be issues.
 But if ANYTHING is taking up CPU or other USB bandwidth this can have a dramatic effect on messages being sent in time.
