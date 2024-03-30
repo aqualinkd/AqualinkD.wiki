@@ -426,6 +426,13 @@ Leave this at "No" or commented out. Please see forum for more information, only
 debug_RSProtocol_packets = no
 ```
 
+Number of milliseconds between sending a reply to control panel.  
+* Since PDA panels are slower than RS panels it is advised to set this to 4 for PDA panels.
+* If you have a Pentair VSP, it's also advisable to set this to 4. Since the Pentaiir VSP uses a different protocol to Jandy, this will allow time for the VSP to send it's alive command.  
+```
+rs485_frame_delay = 4
+```
+
 Read status information directly from devices on the RS485 bus. AqualinkD will pick up all information from the control panel, but in many cases there is more information available that's not displayed. Use this to enable picking up information from the device directly.  
 Also note that the panel activly hides information from you. During time when the panel is changing VSP RPM (or the panel looses connection with the pump, which does happen a lot), the panel will actually tell the SWG to go to 0% but will still display a valid % on the jandy keypad.  So if you notice this it is perfectly normal and NOT a bug. If you don't like seeing the exact details of the device then don't uncomment the lines below.  
 swg = Salt Water Generator  
