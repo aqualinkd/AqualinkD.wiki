@@ -15,6 +15,7 @@
 * [AqualinkD WEB UI configuration](#Web-Config)
 * [AqualinkD Scheduler](#Scheduler)
 * [AqualinkD Manager](#AQManager)
+* [AqualinkD Log](#Log)
 * [Common Problems](#Common-Problems)
 * [Notes on Panel versions & protocols](#Panel-Version-and-Protocols)
 * [RS485 protocol, wiring & adapters](#RS485-adapters)
@@ -315,8 +316,11 @@ You can leave this alone on a default installation.
 web_directory=/var/www/aqualinkd/
 ```
 
-Log to file and/or syslog, comment out if you do not want to log to seperate file.
-This is usually only used when debugging a problem.
+
+As of Version 3.2.3 AqualinkD has moved to journal logging and AQManager. Please see [AqualinkD Log](#Log) & [AqualinkD Manager](#AQManager)
+
+~~Log to file and/or syslog, comment out if you do not want to log to seperate file.
+This is usually only used when debugging a problem.~~
 ```
 #log_file=/var/log/aqualinkd.log
 ```
@@ -837,6 +841,21 @@ Below is an example.
 Logging options
 * Log Level -> This changes the entire AqualinkD logging to the selected level
 * Debug Mask -> This will set a specific subsystem of AqualinkD into debug logging.  ie `RS Serial` will just put the RS485 serial comunication into debugging mode.
+
+
+#
+# AqualinkD Log
+## AqualinkD Log (from version 2.3.3)<a name="log"></a>
+
+AqualinkD uses systemd journal for logging (unless compiled without it), to read logs you can use [AqualinkD Manager](#AQManager) or linux journalcrl
+
+Few examples
+* List all aqualinkd messages
+```sudo journalctl -t aqualinkd```
+* Tail the log ```sudo journalctl -t aqualinkd -f```
+* Detail of eash log message ```sudo journalctl -f -o json-pretty```
+
+Change the level of logging can be done temporarly with [AqualinkD Manager](#AQManager) or permanently by editing aqualinkd configuration file.   
 
 #
 ## HomeKit<a name="HomeKit"></a>
