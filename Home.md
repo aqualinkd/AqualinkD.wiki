@@ -178,7 +178,11 @@ sudo make install
 # Make
 ## Make AqualinkD<a name="make"></a>
 
-Makefile should be self explanatory.  
+Makefile should be self explanatory.
+
+As of V2.3.3 AqualinkD uses systemd journal for logging, so to build with everything enabled you need to install libsystemd, the following will install that for you. (This is only needed to build, not run)
+`sudo apt-get install libsystemd-dev`. Alternatively you can disable aqmanager and AqualinkD will use syslog for logging. To do this edit the Makefile and set AQMANAGER to false (from true). Around line 16 `AQ_MANAGER = false`
+
 AqualinkD has got quite large with all the options available to support different panels, while it runs just fine on RaspberryPi, there are some options you can use to reduce its memory footprint  CPU cycles and generally strip out a lot of unneeded logic. It's recommended to turn off any of the below if they are not needed for your specific setup, Simply edit the Makefile :-
 * AQ_RS16
   * This is to support RS16 panels, no need for any other panels
@@ -317,7 +321,7 @@ web_directory=/var/www/aqualinkd/
 ```
 
 
-As of Version 3.2.3 AqualinkD has moved to journal logging and AQManager. Please see [AqualinkD Log](#Log) & [AqualinkD Manager](#AQManager)
+As of Version 2.3.3 AqualinkD has moved to journal logging and AQManager. Please see [AqualinkD Log](#Log) & [AqualinkD Manager](#AQManager)
 
 ~~Log to file and/or syslog, comment out if you do not want to log to seperate file.
 This is usually only used when debugging a problem.~~
