@@ -180,6 +180,9 @@ sudo make install
 
 Makefile should be self explanatory.
 
+You need to install linux dev tools
+`sudo apt install build-essential` before running make.
+
 As of V2.3.3 AqualinkD uses systemd journal for logging, so to build with everything enabled you need to install libsystemd, the following will install that for you. (This is only needed to build, not run)
 `sudo apt-get install libsystemd-dev`. Alternatively you can disable aqmanager and AqualinkD will use syslog for logging. To do this edit the Makefile and set AQMANAGER to false (from true). Around line 16 `AQ_MANAGER = false`
 
@@ -441,11 +444,15 @@ Read status information directly from devices on the RS485 bus. AqualinkD will p
 Also note that the panel activly hides information from you. During time when the panel is changing VSP RPM (or the panel looses connection with the pump, which does happen a lot), the panel will actually tell the SWG to go to 0% but will still display a valid % on the jandy keypad.  So if you notice this it is perfectly normal and NOT a bug. If you don't like seeing the exact details of the device then don't uncomment the lines below.  
 swg = Salt Water Generator  
 ePump = Jandy ePump or ePump AC  
-vsfPump = Pentair VS,VF,VSF pump  
+vsfPump = Pentair VS,VF,VSF pump
+JXi = Jandy JXi heaters
+LX = Jandy LX heaters
 ```
 read_RS485_swg = yes
 read_RS485_ePump = yes 
 read_RS485_vsfPump = yes
+read_RS485_JXi = yes
+read_RS485_LX = yes
 ```
 
 If you have a SWG, set this to "yes". AqualinkD can only detect a SWG if it's actually generating due to the way the protocol works, so after a restart you will not be able to see/access a SWG until the the next time the pump cycles.  This will force AqualinkD to setup a SWG on startup.
@@ -453,9 +460,19 @@ If you have a SWG, set this to "yes". AqualinkD can only detect a SWG if it's ac
 force_SWG = yes
 ```
 
+AqualinkD can take sime time to find heater setpoints (if they exist), This will force the pool & spa heaters to be listed as thermostats vs switches on startup.
+```
+force_PS_setpoints = yes
+```
+
 If equiptment is in freeze protect mode some commands like pump_off/spa_on are ignored.  You can force these to work by setting the below.
 ```
 override_freeze_protect = no
+```
+
+AqualinkD can take sime time to find chemical feeder (if panel supports it), This will force the chemical feeder to be listed on startup.
+```
+force_chem_feeder = yes
 ```
 
 Convert Deg F to Deg C when posting to Domoticz or MQTT. Most automation hobs will only accept temperatures in Deg C, and most Jandy control panels are set for Deg F.  So setting these will convert the temperatures for you.  Web interface and Web API's will not do any conversion.
@@ -485,6 +502,7 @@ mqtt_passwd = somepassword
 #mqtt_dz_pub_topic = domoticz/in
 #mqtt_dz_sub_topic = domoticz/out
 mqtt_aq_topic = aqualinkd
+#mqtt_hassio_discover_topic = homeassistant
 ```
 
 If you have colored lights, then can be programmed by control panel or AqualinkD (if control panel version doesn't support specific light or light mode you want then use AqualinkD to program it, if it does then use the control panel).
@@ -1023,11 +1041,44 @@ Without MQTT
 
 #
 ## HASSIO<a name="HASSIO"></a>
-Copy the sections from 
+### For custom integration
+You can start by using this template.  Copy
 [`HASSIO Implimentation.txt`](https://github.com/sfeakes/AqualinkD/blob/master/extras/HASSIO.Implementation.txt)
- into your config.yaml
+ into your config.yaml and modify as needed.
 
+### For default integration
+ As of AqualinkD 2.3.5 you can also use MQTT discovery within Home Assistant / HASSIO.
+ Simply set the configuration options below in `aqualinkd.cfg`
 
+ By default Home Assistant discovery topic is `homeassistant` if you have not changed that, just uncomment / edit the below value.
+ ```
+ mqtt_hassio_discover_topic = homeassistant
+ ```
+ Other configuration options that are highley desired are below. AqualinkD will take some time to discover certian devices on startup, since it posts to the HomeAssistant discover topic at startup these devices may not be available, So you should force these devices to be available at startup. 
+ ```
+ convert_mqtt_temp_to_c = no
+ force_PS_setpoints = yes
+ force_Frzprotect_setpoints = yes
+ force_SWG = yes
+ force_chem_feeder = yes
+ ```
+`convert_mqtt_temp_to_c` Most automation hubs expect temperature in DegC and will then convert to DegF depending on your viewing preferance, Home Assistant is not one of them. So you should turn this off unless you have specifically configured HomeAssistant to receive DegC. <i>Note this means that you can not use both Apple Homekit and HomeAssistant integrations at the same time (unless you configure HomeAssistant to default to DegC)</i> <br>
+`force_PS_setpoints` is for Heaters (Pool & Spa).<br>
+`force_Frzprotect_setpoints` is if you have freeze protect enabled.<br>
+`force_SWG` is for Salt Water Enerator.<br>
+`force_chem_feeder` is for Chemical Feeder.<br>
+
+Once you have set all these accuratly, and start AqualinkD you should see all the devices being populated in Home Assistant.  Each time AqualinkD starts, it will post an update, so if you to miss something, somple restart AqualinkD.  
+
+AqualinkD will create a Device in Home Assistant, called AqualinkD and assign an area called `Pool` to this Device, it also ties all Entities (Sensors/Switches/Climate) to this Device.  If AqualinkD goes off-line, all these Entities will be 'unavailable', until AqualinkD is back up and running.
+
+#### Delete a discovered device
+If you need to Delete an entity/device, you simply need to delete that MQTT message for that device, their is a great post about that on the Home Assistant forumm. [`Deleting Auto discovered entity`](https://community.home-assistant.io/t/deleting-auto-discovered-sensor-entity/397301)
+
+These messages will be under the topic `homeassistant/<type>/aqualinkd/aqualinkd_<unique id>/config`
+
+#### Naming
+HomeAssistant will automatically add the device name to the entity name (very anoying), this is a design feature. So you will see `AqualinkD Filter Pump` rather than `Filter Pump`, I can not change this behaviour from AqualinkD. But there does seem to be a post on how to rename in bulk on their form [`MQTT Discovery add device name to entity`](https://community.home-assistant.io/t/why-does-mqtt-discovery-add-device-name-to-entity-name/637396/2)
 #
 ## MeteoHub<a name="Meteohub"></a>
 If you want to log/track air & water temps within MeteoHub, simple configure it to poll the below URL and water & air tempratures will be sent in a format native to MeteoHub. 
