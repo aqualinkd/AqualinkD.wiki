@@ -6,7 +6,6 @@
 * [Hardware - Connecting RS485 to control panel](#RS485)
 * [Installing AqualinkD](#Install)
 * [Make AqualinkD](#Make)
-* [Special notes on AqualinkD V2.x from V1.x](#Version-2)
 * [Upgrading AqualinkD to latest release](#Upgrade)
 * [Notes on Aqualink PDA only (non RS panels)](#PDA)
 * [Supported protocols (before you configure)](#Aqualink-Protocols)
@@ -156,7 +155,8 @@ git clone https://github.com/sfeakes/AqualinkD.git
     * `sudo ~/software/AqualinkD/release/install.sh`
     * Go to configure section [AqualinkD service configuration](#AqualinkD)
 
-* If it faild to run with some form of error on the binary file you'll need to build a new one.
+* If it faild to run with some form of error on the binary file you'll need to build a new one. If you do not have a build environment, please see [Make section](#make) before running the below
+
 ```
 cd ~/software/AqualinkD
 make clean
@@ -183,85 +183,6 @@ You need to install linux dev tools
 
 As of V2.3.3 AqualinkD uses systemd journal for logging, so to build with everything enabled you need to install libsystemd, the following will install that for you. (This is only needed to build, not run)
 `sudo apt-get install libsystemd-dev`. Alternatively you can disable aqmanager and AqualinkD will use syslog for logging. To do this edit the Makefile and set AQMANAGER to false (from true). Around line 16 `AQ_MANAGER = false`
-
-AqualinkD has got quite large with all the options available to support different panels, while it runs just fine on RaspberryPi, there are some options you can use to reduce its memory footprint  CPU cycles and generally strip out a lot of unneeded logic. It's recommended to turn off any of the below if they are not needed for your specific setup, Simply edit the Makefile :-
-* AQ_RS16
-  * This is to support RS16 panels, no need for any other panels
-* AQ_PDA
-  * PDA protocol, not needed unless you have PDA only panel
-* AQ_ONETOUCH
-  * OneTouch protocol.
-* AQ_IAQTOUCH
-  * AqualinkTouch protocol.
-
-#
-# Version 2
-## Special notes on AqualinkD V2.x.x<a name="Version_2"></a>
-
-First a note. V2.x update has been a long time coming and I know a lot of people have been anxiously awaiting it and probably given up on it coming at all.  There have been several reasons for the delay; none worth going into except the hardware reason. Since I have no VSP's or even a control panel that can support VSP, this has been a huge challenge as I'm working, kind of blind, on the protocols and how the panel controls the pumps. The current way this is implemented is sub-optimal and quite slow. Basically (as you'll see from below) I need to mimic a OneTouch control panel and at the same time mimic a RS all button panel, both over the same RS485 adapter. I know there is a protocol that would be far faster and way less complicated, but without a panel to code against I simply can't go much further. I do thank those of you who have offered using RDP/VNC/SSH access to their systems, but really this kind of protocol debugging takes many many hours of just putting it on a test-bench and working out everything that happens when you do certain things. Once you get it to a certain state, (as has happened with the PDA protocol), others can finish the development who have the appropriate panels to test against, but you need to get that first state out there.
-
-In supporting this VSP release, I had to completely change all of the underlying communication aqualinkd uses with the control panel, and I didn't really realize just how many nuances are coded into that communication to support all the different versions, and more importantly specifics for all the different implementations over the years. There are an absolute ton of errors that get generated on the RS485 bus depending on your specific install, and coding around them is challenging. So, it's taken me literally 100's of hours of testing and writing test harnesses & simulation protocols to test it all, and I'm 100% sure I've missed a few things.
-
-Anyway, in writing all this, I've realized that I really can't take AqualinkD much further without buying some different control panels to test against and therefor work out some better protocols to support some of the extended functionality like VSP. I've always thought that once my panel dies, I'll just design/build my own as it would be way cheaper, but that doesn't really help the community & AqualinkD. So, if you want to see this project go much further please donate and mark it (future development) and I'll ear mark it to buy some panels. (As an example, used, these boards usually go between $250~500 on ebay). Or if anyone has any RS panels that are in somewhat working condition that are REV (N, P, Q, QQ) or higher, ie (the 50 pin socket) that they no longer need, please contact me. 
-
-And to all that have already donated, I really do appreciate it, please don't feel like you need to donate again, I'm not trying to guilt anyone into doing anything.
-<br><br>
-[![Donate](https://img.shields.io/badge/Donate-PayPal-green.svg)](https://www.paypal.com/cgi-bin/webscr?cmd=_s-xclick&hosted_button_id=SEGN9UNS38TXJ)
-
-
-### Now onto how to V2.x.x
-* V2.2.1 Few config changes and new interface support.  
-  * If your panel is Rev I or newer AqualinkD can now instantly change heater setpoints through the Jandy serialadapter protocol. please add `rssa_device_id=0x48` to your config. serial_logger will tell you if your panel supports this.
-  * Changed the raw RS485 device reading to specific devices. Change `read_all_devices` & `read_pentair_packets` to :- `read_RS485_swg`, `read_RS485_ePump`, `read_RS485_vsfPump`. These will display the actual information of the devices, and sometimes confuses people. During times when the panel is changing VSP RPM (or the panel looses connection with the pump, which does happen a lot), the panel will actually tell the SWG to go to 0% but will still display a valid % on the jandy keypad.  So if you notice this it is perfectly normal and NOT a bug.
-* Pre V2.2.0 AqualinkD would default to an RS8 panel and then move things around as it learned more about the panel during startup & general use. This is no longer the case, so the below panel_type configuration is of utmost importance. The bits within the protocol change depending on the panel type, so if you get the blow configuration wrong, strange things will happen. (Like filter pump turning off when you request light to turn on)
-* Jandy panel specifics now need to be set in the configuration with `panel_type = `. [Serial Logging](#serial_log) utility will now probe the panel and give you a Panel Identifyer string, you should simply be able to use that string in the configuration. Complete information is in [AqualinkD service configuration](#AqualinkD). Quick example would be `panel_type = RS-8 Combo`  
-  * Format is `XX-N ????` where 
-    * XX=RS -or- PD
-    * N=Circuits
-    * ????=Combo -or- Only -or- Dual
-*  The above also means that your `button_xx___` configuration will now probably be wrong, unless you have an RS-8 Combo panel. Complete information is in [AqualinkD service configuration](#AqualinkD). please make sure to re-adjust your configuration.  
-* V2.0.0 introduced OneTouch protocol for extended programming and VSP support. V2.2.0 now has AqualinkTouch protocol. It's strongly recomended to use AqualinkTouch protocol for VSP & Extended programming if your panel supports it.  
-You need to find a valid ID AqualinkD that can be used to simulate a OneTouch or AqualinkTouch keypad. Valid OneTouch are(0x40, 0x41, 0x42 & 0x43). Valid AqualinkTouch are(0x30, 0x31, 0x32 & 0x33). Run the [Serial Logging](#serial_log) utility to find an appropriate ID. (make sure TO use any Jandy keypads while the serial logger is running).
-Once you have the ID, assign it to Aqualinkd.conf as an `extended_device_id`. NOTE you still need the `device_id` that AqualinkD has always used.
-Example `aqualinkd.conf`
-
-  * `device_id=0x0a`
-  * `extended_device_id=0x41`
-
-* For turning anything on or off and getting basic status updates, the standard RS protocol that AqualinkD uses is still the fastest, so that can't be turned off, (unless PDA mode). But when it comes to changing setpoints, SWG, VSP, RPM, freezeprotect, time etc, the AqualinkTouch protocol is a lot faster. The OneTouch protocol is about the same speed as standard RS protocol, some things are quick, some slower. The `extended_device_id_programming` allows AqualinkD to make an informed decision as to which protocol to use for what functions. While OneTouch protocol is a wash speed wise, it does have a plus side, while AqualinkD is programming the control panel (setting heater temps, boost, RPM, GPM etc) you can still turn things on and off where as you couldn;t before. It's strongly recomended to set this to yes if using AqualinkTouch protocol in `extended_device_id`.
-  * `extended_device_id_programming = yes`
-* The rest has not changed between V2.1.x and V2.2.x so if you have already upgraded to V2, you can skip.
-* You need to configure the ID & Number (AqualinkD will work out protocol & type) of your VSP pumps in the button stanza of the aqualinkd configuration. example below :-
-
-  * `button_01_label=Filter Pump`
-  * `button_01_pumpID=0x60`
-  * `button_01_pumpIndex=2`  
-  
-  Details :-
-  * `button_01_label=` This is what you should already have.
-  * `button_01_pumpID=` This is the RS485 ID of the pump. 
-    * Pentair pumps use ID's of
-  `(0x60 to 0x6F 0x60, 0x61 0x61, 0x62, 0x64, 0x65, 0x66, 0x67, 0x68, 0x69, 0x6A, 0x6B, 0x6C, 0x6D, 0x6E, 0x6F)` 
-    * Jandy pump use ID's of `(0x78, 0x79, 0x7A, 0x7B)`.
-    * The above is what I know so far, serial_logger will tell you what yours is if you don't know. AqualinkD will also make a LOT of decisions based on these ID's, so if yours are not listed please let me know.
-  * `button_01_pumpIndex=` This is the Index your Jandy control panel has the specific pump listed as, these are usually labeled (VSP1, VSP2, VSP3 & VSP4) or (Pump 1, Pump 2, Pump 3 & Pump 4). You'll have to go to your Jandy kaypad to get this information. 
-    * DO NOT CONFUSE WITH `01` in the `button_xx_`
-
-
-
-* Set Colored Lights.  All colored light modes are set by cycling or pulsing on/off commands to the light. Jandy control panel can do this for most lights depending on version, of you can get AqualinkD do it in cases your panel doesn;t support your specific light or a specific mode you may want. In bost cases AqualinkD can set the specific light mode, all you are configuring is if AqualinkD pulses the on/off or if AqualinkD tells the Control Panle to pulse the on/off. You do this by setting a light mode to a specific button.  
-  * `button_xx_lightMode=` (0=Aqualink program, 1=Jandy, 2=Jandy LED, 3=SAm/SAL, 4=Color Logic, 5=Intellibrite)
-  * If you use mode 0 please make sure to check/set these value (same as V1.x), details are configuration.
-  * `light_programming_mode=0`
-  * `light_programming_initial_on=15`
-  * `light_programming_initial_off=12`
-
-### That's it for the configuration, start and see what happens.  Again don't forget to use debug when trying to figure out a problem (and I'm sure there will be some).
-### Few Notes.
-* AqualinkD will calculate the pump from the above information, if it's a Jandy pump, if it's a Pentair then AqualinkD will need to know if it's a VS or VF pump, since one you set the RPM and the other GMP, at the moment AqualinkD will do this from the pump RS 485 information, so the pump will need to be cycled each time AqualinkD is restarted.  (This will change in a future release).
-* You can change the pump RPM/GPM in AqualinkD web interface in a similar manor to Heater setpoints, ie press and hold the mouse over the button until the options come up.
-* There will be some delay in recognizing any RPM/GPM changes, about 30~45 seconds, so please be patient.
-* There will also be MQTT messages and Web API's that can be used to set RPM/GPM documented in the MQTT/API interfaces part of this WiKi. Please note these are alpha as well and subject to change.
 
 
 
