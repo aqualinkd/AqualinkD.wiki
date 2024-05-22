@@ -20,9 +20,7 @@
 * [Notes on Panel versions & protocols](#Panel-Version-and-Protocols)
 * [RS485 protocol, wiring & adapters](#RS485-adapters)
 ## Optional automation hub integration
-* [General Apple HomeKit configuration](#HomeKit)
-* [HomeKit Homebridge configuration](#HomeBridge-AqualinkD)
-* [HomeKit Homekit2MQTT configuration](#HomeKit2MQTT)
+* [Apple HomeKit configuration](#HomeKit)
 * [Domoticz configuration](#Domoticz)
 * [HASSIO configuration](#HASSIO)
 * [Meteohub configuration](#Meteohub)
@@ -887,146 +885,59 @@ Few examples
 Change the level of logging can be done temporarly with [AqualinkD Manager](#AQManager) or permanently by editing aqualinkd configuration file.   
 
 #
-## HomeKit<a name="HomeKit"></a>
+## Apple HomeKit<a name="HomeKit"></a>
 
-There are two ways to achieve Apple Homekit ingetration, each have their pros and cons.
-Both depend on HAP-NodeJS as the base.
-Homebridge extends HAP-NodeJS to a generic plugin environment, then there is a AqualinkD plugin for this environment.
-Homekit2MQTT extends HAP-NodeJS to a MQTT only environment, then you simply configure all the devices you want to the AqualinkD MQTT topics.
+There are several ways to achieve Apple Homekit ingetration, each have their pros and cons.
+Both depend on` HAP-NodeJS` as the base.
 
-Both use MQTT, so both as as up to date / accurate / no polling, (I may add support for non MQTT / HTTP only in the homebridge-aqualinkd plugin in the future)
-Homebridge has a bigger footprint, but if you want to add a lot of other devices from your network to Apple Homekit this would be the choice.
+* `Homebridge` extends HAP-NodeJS to a generic plugin environment, then there is a AqualinkD plugin for this environment.
+* `Homebridge UI` extends Homebridge with a UI, and automates the install of AqualinkD plugin
+* `Homekit2MQTT` extends HAP-NodeJS to a MQTT only environment, then you simply configure all the devices you want to the AqualinkD MQTT topics.
 
-Note:- HAP-NodeJS and anything based on it like Homebridge or Homekit2MQTT requires an area to write to that must be persistant over a reboot (so no ramdisk). So RO root filesystem does not suit this well, you can use a USB stick for this, but I'll leave that up to you as to what you want to use and how to configure.
+Homebridge UI seems to have become the defacto standard to use. This describes that install, for any of the other installs please see the Homebridge section of the [Legacy wiki](Legacy.md)
 
-The two options are below, PICK ONE NOT BOTH.
-* [HomeKit Homebridge-AqualinkD configuration](#HomeBridge-AqualinkD)
-* [HomeKit Homekit2MQTT configuration](#HomeKit2MQTT)
+All integrations also depend on a MQTT broker being available.
 
 #
-## HomeBridge-AqualinkD<a name="HomeBridge-AqualinkD"></a>
-#
-There are 2 things to install before HomeBridge-AqualinkD, (a MQTT broker and Homebridge) if you already have them, skip the appropiate sections.
+### HomeBridge-AqualinkD with Homebridge UI<a name="HomeBridge-AqualinkD"></a>
+
+
+Head over to [Homebridge io](https://homebridge.io) and install Homebridge with Homebridge UI following their instructions.
+
+Install a MQTT broker before HomeBridge-AqualinkD, if you already have a MQTT broker, skip the appropiate sections.
 * [Install MQTT (mosquitto)](#installMQTT)
-* [Install HomeBridge](#installHomebridge)
-* [Install HomeBridge-AqualinkD](#installHomebridge-AqualinkD)
+* [Install AqualinkD-Homebridge](#installAqualinkD-Homebridge)
 
-## Install MQTT (mosquitto)<a name="installMQTT"></a>
+#
+### Installing AqualinkD-Homebridge <a name="installAqualinkD-Homebridge"></a>
+
+Simple go to your local Homebridge UI, Select the Plugins menu (top), Search for `AqualinkD`, and hit the install button.
+Once Installed, hit the configure option and setup the following.  Below is an example, simply change to your install.
+
+* `Name` keep this as AqualinkD.
+* `server` The machine name or IP of where AqualinkD is rinning
+* `port` The port AqualinkD is running on (default `80` unless you changed that in aqualinkd.conf)
+* `MQTT Server` The machine name or IP of where your MQTT broker is runing
+* `MQTT Port` The port MQTT is configured for (`1883` by default)
+* `MQTT Topic` The topic for AqualinkD messages (default `aqualinkd` unless you changed that in aqualinkd.conf)
+* `MQTT User` Leave blank for none
+* `MQTT Password` Leave blank for none
+
+You can expand the `Exclude Devices` and add items to exclude (example Solar Heater)
+
+Once done, save and restart Homebridge, and all your divices will appear in your Apple Home
+
+<!--![](AqualinkD-Homebridge.png)-->
+<img src="./AqualinkD-Homebridge.png" alt="" width="600"/>
+
+#
+### Install MQTT (mosquitto)<a name="installMQTT"></a>
 If you don't already have an MQTT broker Installed, install one. Mosquitto is recomended, this can usually be installed with apt-get
 ```
 sudo apt-get install mosquitto
 ```
 Make sure to configure and make sure it starts on boot. 
-#
-## Install HomeBridge<a name="installHomebridge"></a>
-Follow the instructions in this URL :-
-https://github.com/nfarina/homebridge
-<br>
-Or follow the below instructions.
-Update your package cache to the latest
-```
-sudo apt-get update
-```
-Install Node.  
-```
-https://nodejs.org/en/download/package-manager/#debian-and-ubuntu-based-linux-distributions
-curl -sL https://deb.nodesource.com/setup_8.x | sudo -E bash -
-sudo apt-get install -y nodejs
-```
 
-Install Homebridge
-(if you are using re-root you'll probably have to increase /tmp memdisk)
-```
-sudo npm install -g homebridge or 
-sudo npm install -g --unsafe-perm homebridge
-```
-#
-## Install HomeBridge-AqualinkD<a name="installHomebridge-AqualinkD"></a>
-If you already have homebridge, then simply install aqualinkd-npm and add AqualinkD to the platform part of the config.
-Existing Install
-```
-sudo npm install -g homebridge-aqualinkd
-```
-
-Configure Homebridge and AqualinkD
-This can be done in many ways, this is how I do it, your install can ovbiously vary, just make sure the config.json has the aqualinkd parts.
-```
-sudo adduser --home /home/homebridge --disabled-login --gecos "" homebridge
-sudo -i -u homebridge
-cd /home/homebridge
-```
-Now, create a file config.json WITH THE BELOW CONTENT. (many ways to do this)
-Please delete the comments and change parameters.
-
-```
-{
-  "bridge": {
-         "name": "AqualinkD",
-         "username": "CC:21:3E:E4:DE:33", // <<-- Randomize this...
-         "port": 51826,
-         "pin": "031-45-154" // <<-- Change pin
-      },
-
-  "platforms": [{
-         "platform": "aqualinkd",
-         "name": "aqualinkd",
-         "server": "127.0.0.1", // <<-- servername/ip running aqualinkd
-         "port": "80",
-         "mqtt": {
-               "host": "mqtt-server.name",  // <<-- servername/ip running MQTT
-               "port": 1883,
-               "topic": "aqualinkd"
-         },
-         "excludedDevices": []
-    }],
-  "accessories":[]
- }
-```
-
-Test it's working
-```
-sudo -i -u homebridge
-homebridge -U /home/homebridge
-```
-
-Go to your IOS device and add the AqualinkD bridge, all your pool controls should now show up.
-
-Homebridge does not come with any startup scripts, if you installed in the above manor, you can use the startup scripts in the extras directory of the main AqualinkD distribution, these will start Homebridge when the computer boots.  Below commands
-```
-AKE SURE YOU are YOU and not homebridge user then go to AqualinkD extras directory
-
-cd ~/software/AqualinkD/extras
-sudo cp homebridge.service /etc/systemd/system/
-sudo cp homebridge.defaults /etc/default/homebridge
-sudo chmod 622 /etc/systemd/system/homebridge.service
-sudo systemctl enable /etc/systemd/system/homebridge.service
-sudo systemctl start homebridge
-```
-
-Please note that AqualinkD can take upto 1 minute to find all devices connected to your Pool RS485 interface, and HomeBridge-AqualinkD requests these devices on startup. So it's never good to start both services at the exact same time as some devices will be missing or incorrectly configured (Like a Heater being a switch rather than a Thermostat). So best practice is to start AqualinkD at least 1 minute before starting HomeBridge-AqualinkD. HomeBridge-AqualinkD does poll AqualinkD for new devices every 10 minutes, so eventually they will all be there.
-
-#
-## HomeKit2MQTT<a name="HomeKit2MQTT"></a>
-
-For the moment, native Homekit support has been removed, it will be added back in the future under a different implimentation. 
-Recomended option for HomeKit support is to make use of the MQTT interface and use [HomeKit2MQTT](https://www.npmjs.com/package/homekit2mqtt) to bridge between Aqualinkd and you Apple (phone/tablet/tv & hub).
-* If you don't already have an MQTT broker Installed, install one. Mosquitto is recomended, this can usually be installed with apt-get
-* Install [HomeKit2MQTT](https://www.npmjs.com/package/homekit2mqtt). (see webpage for install)
-* Then copy the [`homekit2mqtt.json`](https://github.com/sfeakes/aqualinkd/blob/master/extras/homekit2mqtt.json) configuration file found in the extras directory to your homekit2mqtt storage directory.
-
-* If you want to run homekit2mqtt as a daemon service, there are files in the extras directory to help you do this.
-  * copy [`homekit2mqtt.service`] to `/etc/systemd/system/homekit2mqtt.service`
-  * copy [`homekit2mqtt.defaults`] to `/etc/defaults/homekit2mqtt`
-  * create directory `/var/lib/homekitmqtt`
-  * copy [`homekit2mqtt.json`](https://github.com/sfeakes/aqualinkd/blob/master/extras/homekit2mqtt.json) to `/var/lib/homekitmqtt`
-  * edit `/etc/defaults/homekit2mqtt` to change and homekit2mqtt config parameters.
-  * install and start service
-    * `sudo systemctl enable homekit2mqtt`
-    * `sudo systemctl daemon-reload`
-    * `sudo systemctl start homekit2mqtt`
-
-
-You can of course use a myriad of other HomeKit bridges with the URL endpoints listed in the `All other hubs section`, or MQTT topics listed in the `MQTT` section. The majority of them (including HomeBridge the most popular) use Node and HAP-Node.JS, neither of which I am a fan of for the RaspberryPI. But HomeKit2MQTT seemed to have the least overhead of them all. So that's why the recomendation.
 
 #
 ## Domoticz<a name="Domoticz"></a>
@@ -1047,26 +958,32 @@ You can start by using this template.  Copy
  into your config.yaml and modify as needed.
 
 ### For default integration
- As of AqualinkD 2.3.5 you can also use MQTT discovery within Home Assistant / HASSIO.
+ As of AqualinkD 2.3.5 you can use MQTT discovery within Home Assistant / HASSIO.
  Simply set the configuration options below in `aqualinkd.cfg`
 
  By default Home Assistant discovery topic is `homeassistant` if you have not changed that, just uncomment / edit the below value.
  ```
  mqtt_hassio_discover_topic = homeassistant
  ```
- Other configuration options that are highley desired are below. AqualinkD will take some time to discover certian devices on startup, since it posts to the HomeAssistant discover topic at startup these devices may not be available, So you should force these devices to be available at startup. 
+ Other configuration options that are highley desired are below.  
  ```
  convert_mqtt_temp_to_c = no
+ mqtt_timed_update = yes
+
  force_PS_setpoints = yes
  force_Frzprotect_setpoints = yes
  force_SWG = yes
  force_chem_feeder = yes
  ```
-`convert_mqtt_temp_to_c` Most automation hubs expect temperature in DegC and will then convert to DegF depending on your viewing preferance, Home Assistant is not one of them. So you should turn this off unless you have specifically configured HomeAssistant to receive DegC. <i>Note this means that you can not use both Apple Homekit and HomeAssistant integrations at the same time (unless you configure HomeAssistant to default to DegC)</i> <br>
-`force_PS_setpoints` is for Heaters (Pool & Spa).<br>
-`force_Frzprotect_setpoints` is if you have freeze protect enabled.<br>
-`force_SWG` is for Salt Water Enerator.<br>
-`force_chem_feeder` is for Chemical Feeder.<br>
+* `convert_mqtt_temp_to_c` Most automation hubs expect temperature in DegC and will then convert to DegF depending on your viewing preferance, Home Assistant is not one of them. So you should turn this off unless you have specifically configured HomeAssistant to receive DegC. <i>Note this means that you can not use both Apple Homekit and HomeAssistant integrations at the same time (unless you configure HomeAssistant to default to DegC)</i> <br>
+* `mqtt_timed_update` By default AqualinkD will only post to MQTT when a device has changed, if HomeAssistant doesn't receive a message within a certian time frame, it marks the entity unavailable, this forces AqualinkD to post updates even if a device hasn't changed.<br>
+
+AqualinkD will take some time to discover certian devices on startup, since it posts to the HomeAssistant discover topic at startup these devices may not be available, So you should force these devices to be available at startup. If you do not have a SWG or Chemical Feeder, then set those to no.<br>
+* `force_PS_setpoints` is for Heaters (Pool & Spa).<br>
+* `force_Frzprotect_setpoints` is if you have freeze protect enabled.<br>
+* `force_SWG` is for Salt Water Enerator.<br>
+* `force_chem_feeder` is for Chemical Feeder.<br>
+
 
 Once you have set all these accuratly, and start AqualinkD you should see all the devices being populated in Home Assistant.  Each time AqualinkD starts, it will post an update, so if you to miss something, somple restart AqualinkD.  
 
