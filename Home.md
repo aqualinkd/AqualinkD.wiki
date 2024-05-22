@@ -894,7 +894,7 @@ Both depend on` HAP-NodeJS` as the base.
 * `Homebridge UI` extends Homebridge with a UI, and automates the install of AqualinkD plugin
 * `Homekit2MQTT` extends HAP-NodeJS to a MQTT only environment, then you simply configure all the devices you want to the AqualinkD MQTT topics.
 
-Homebridge UI seems to have become the defacto standard to use. This describes that install, for any of the other installs please see the Homebridge section of the [Legacy wiki](Legacy.md)
+Homebridge UI seems to have become the defacto standard to use. This describes that install, for any of the other installs please see the Homebridge section of the [Legacy wiki](https://github.com/sfeakes/AqualinkD/wiki/Legacy)
 
 All integrations also depend on a MQTT broker being available.
 
