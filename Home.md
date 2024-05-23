@@ -7,6 +7,7 @@
 * [Installing AqualinkD](#Install)
 * [Make AqualinkD](#Make)
 * [Upgrading AqualinkD to latest release](#Upgrade)
+* [AqualinkD Docker container](#Docker)
 * [Notes on Aqualink PDA only (non RS panels)](#PDA)
 * [Supported protocols (before you configure)](#Aqualink-Protocols)
 * [AqualinkD service configuration](#Configuration)
@@ -197,6 +198,86 @@ cd ~/software/AqualinkD
 git pull
 sudo ./release/install.sh
 ```
+
+#
+# Docker
+## AqualinkD Docker container <a name="Docker"></a>
+
+First. A container is NOT the prefered way to install AqualinkD, their are none on the usual advantages that a container can provide that relate to AqualinkD, with one exception :- You don't want to run AqualinkD on a device like a Pi.<br>
+So if your setup means you can run your RS485 cables to a machine / server, then this is a good option.
+
+Since AqualinkD needs to be compiled for the target machine archicture and I am not a fan of using emulation inside or for a Docker (Discussion for a different place). At present AqualinkD does no provide pre-built containers. This however does not mean that install is any different from a usual docker deployment, just the fist time the container is run, it will take a little longer as it will be build on your host machine.
+
+Simply take the docker-compose.yml from the extras directory [`docker-compose.yml`](https://github.com/sfeakes/AqualinkD/blob/master/extras/docker-compoe.yml) and use in the notmal way for your specific setup.
+Please make sure to read the details of the file below, and modify to your setup.
+
+If using the command line:- Create a directory where you want your container to be run from, place the `docker-compose.yml` into that directory, create a sub-directory called `config`, then run `docker compose up .` (or) `docker-compose up .` depending on the version of docker you have installed.  This will download all necessary immages, build AqualinkD in a build container, then deploy AqualinkD into a different container, then finally run aqualinkd.  Any subsequent times you run `docker compose up .` it will simply run the AqualinkD container.
+```
+mkdir ~/aqualinkd
+cd ~/aqualinkd
+wget https://raw.githubusercontent.com/sfeakes/AqualinkD/master/extras/docker-compose.yml
+mkdir config
+sudo docker compose up .
+```
+
+
+Their are some things to note in the configiration.  
+Example docker-compose.yml
+```
+services:
+  aqualinkd:
+    build:
+      context: https://github.com/sfeakes/AqualinkD-Docker.git#main
+    ports:
+      - "6171:80"
+    volumes:
+      - type: bind  # AqualinkD config directory
+        source: ./config
+        target: /aquadconf
+        read_only: false
+      - type: bind  # systemd logging
+        source: /var/run/systemd/journal/socket
+        target: /var/run/systemd/journal/socket
+        read_only: false
+      - type: bind  # systemd logging
+        source: /var/log/journal
+        target: /var/log/journal
+        read_only: true
+      - type: bind  # time
+        source: /etc/localtime
+        target: /etc/localtime
+        read_only: true
+      - type: bind # timezone
+        source: /etc/timezone
+        target: /etc/timezone
+        read_only: true
+    devices: # Map 
+      - "/dev/ttyUSB0:/dev/ttyUSB0"
+    logging:
+      driver: journald
+```
+
+
+#### USB device
+* You need to pass the USB2RS485 device from your host to the contaner `/dev/ttyUSB0:/dev/ttyUSB0`, so modify that as needed. The format is `<source>:<target>`, so leave the `<target>` as /dev/ttyUSB0, that way you don't need to modify `aqualinkd.conf`, and change `<source>` to appropiate USB port on your host machine.
+#### Port
+* Since you have this on a server, I'll assume port 80 is used, so we are mapping port 6171 on the server to 80 on the container.  This means that to get to aqualinkd use `http://<host-ip-address:6171` in a web brower to get to aqualinkd's web ui.  Change this to whatever you prefer.
+#### Config directory
+* AqualinkD needs an area for config files, that `./config` as per above example, but can be any directory you want, this NEEDS to be mapped to `/aquaconf` inside the container.  You don't need to worry about populating any files in this directory, AqualinkD will do this for you the first time it starts.
+  * `aqualinkd.conf` This is the main configuration and will need to be edited for your specific panel.
+  * `aqualinkd.schedule` This is AqualinkD scheduler, do not modify this file.
+  * `config.js` (optional) if you want to customise the webui, copy this file from AqualinkD repo, place it here and modify as needed.
+#### Logging
+* AqualinkD uses systemd journal for logging, and you shouldn't put systemd inside a container. So AqualinkD adds a lightweight journal to the container that needs to connect to the hosts systemd. The volume mapping lines that contain systemd and journal do just that. These chould not need to be modified.
+  * /var/run/systemd/journal/socket - is so AqualinkD can write to host jourmal
+  * /var/log/journal - is so AqualinkD can read the journal logs
+  * If your system doesn not use systemd, then you can remove these lines, but AaqualinkD managment console (aqmanager) will not have any logging information
+* The `logging: driver: journald` is not for aqualinkD, it's for the container. Since we have journal, let's use it for the docker, that way your logs don't go into oblivion like many docker installs.  Simply delete if you don;t want this.
+#### Keeping time
+* AqualinkD needs to know the time and time zone you are in, rather than deploying all this inside the container we take it from the host machine, that's what the `localtime` and `timezone` entries are for. Again these should not need to be modified, unless your host stores this someplace else.
+
+
+
 #
 # PDA
 ## Notes on Aqualink PDA only (non RS panels)<a name="PDA"></a>
