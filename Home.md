@@ -208,6 +208,10 @@ So if your setup means you can run your RS485 cables to a machine / server, then
 
 Since AqualinkD needs to be compiled for the target machine archicture and I am not a fan of using emulation inside or for a Docker (Discussion for a different place). At present AqualinkD does no provide pre-built containers. This however does not mean that install is any different from a usual docker deployment, just the fist time the container is run, it will take a little longer as it will be build on your host machine.
 
+AqualinkD also uses a multistage build progress, using one docker to compile/build AqualinkD and a seperate docker to deploy AqualinkD. This is because to run AqualinkD you don't need much, but to build it you need a number of tools. So once build you should / can prune your images to save disk space.
+
+To Deploy the container.
+
 Simply take the docker-compose.yml from the extras directory [`docker-compose.yml`](https://github.com/sfeakes/AqualinkD/blob/master/extras/docker-compoe.yml) and use in the notmal way for your specific setup.
 Please make sure to read the details of the file below, and modify to your setup.
 
@@ -219,6 +223,7 @@ wget https://raw.githubusercontent.com/sfeakes/AqualinkD/master/extras/docker-co
 mkdir config
 sudo docker compose up .
 ```
+Once built and you have run it, you can clean up any of the junk used to build the image with `docker image prune`
 
 
 Their are some things to note in the configiration.  
