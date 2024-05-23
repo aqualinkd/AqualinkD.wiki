@@ -231,27 +231,27 @@ services:
     ports:
       - "6171:80"
     volumes:
-      - type: bind  # AqualinkD config directory
+      - type: bind       # AqualinkD config directory
         source: ./config
         target: /aquadconf
         read_only: false
-      - type: bind  # systemd logging
+      - type: bind       # systemd logging
         source: /var/run/systemd/journal/socket
         target: /var/run/systemd/journal/socket
         read_only: false
-      - type: bind  # systemd logging
+      - type: bind       # systemd logging
         source: /var/log/journal
         target: /var/log/journal
         read_only: true
-      - type: bind  # time
+      - type: bind       # time
         source: /etc/localtime
         target: /etc/localtime
         read_only: true
-      - type: bind # timezone
+      - type: bind       # timezone
         source: /etc/timezone
         target: /etc/timezone
         read_only: true
-    devices: # Map 
+    devices:             # Map USB
       - "/dev/ttyUSB0:/dev/ttyUSB0"
     logging:
       driver: journald
@@ -261,7 +261,7 @@ services:
 #### USB device
 * You need to pass the USB2RS485 device from your host to the contaner `/dev/ttyUSB0:/dev/ttyUSB0`, so modify that as needed. The format is `<source>:<target>`, so leave the `<target>` as /dev/ttyUSB0, that way you don't need to modify `aqualinkd.conf`, and change `<source>` to appropiate USB port on your host machine.
 #### Port
-* Since you have this on a server, I'll assume port 80 is used, so we are mapping port 6171 on the server to 80 on the container.  This means that to get to aqualinkd use `http://<host-ip-address:6171` in a web brower to get to aqualinkd's web ui.  Change this to whatever you prefer.
+* Since you have this on a server, I'll assume port 80 is used, so we are mapping port 6171 on the server to 80 on the container.  This means that to get to aqualinkd use `http://<host-ip-address>:6171` in a web brower to get to aqualinkd's web ui.  Change this to whatever you prefer.
 #### Config directory
 * AqualinkD needs an area for config files, that `./config` as per above example, but can be any directory you want, this NEEDS to be mapped to `/aquaconf` inside the container.  You don't need to worry about populating any files in this directory, AqualinkD will do this for you the first time it starts.
   * `aqualinkd.conf` This is the main configuration and will need to be edited for your specific panel.
