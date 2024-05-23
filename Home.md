@@ -212,14 +212,14 @@ AqualinkD also uses a multistage build progress, using one container to compile/
 
 To Deploy the container.
 
-Simply take the docker-compose.yml from the release directory [`docker-compose.yml`](https://github.com/sfeakes/AqualinkD/blob/master/release/docker-compoe.yml) and use in the notmal way for your specific setup.
+Simply take the docker-compose.yml from the release directory [`docker-compose.yml`](https://github.com/sfeakes/AqualinkD/blob/master/release/docker-compose.yml) and use in the notmal way for your specific setup.
 Please make sure to read the details of the file below, and modify to your setup accordingly.
 
 If using the command line:- Create a directory where you want your container to be run from, place the `docker-compose.yml` into that directory, create a sub-directory called `config`, then run `docker compose up .` (or) `docker-compose up .` depending on the version of docker you have installed.  This will download all necessary immages, build AqualinkD in a build container, then deploy AqualinkD into a different container, then finally run aqualinkd.  Any subsequent times you run `docker compose up .` it will simply run the AqualinkD container.
 ```
 mkdir ~/aqualinkd
 cd ~/aqualinkd
-wget https://raw.githubusercontent.com/sfeakes/AqualinkD/master/extras/docker-compose.yml
+wget https://raw.githubusercontent.com/sfeakes/AqualinkD/master/release/docker-compose.yml
 mkdir config
 sudo docker compose up .
 ```
