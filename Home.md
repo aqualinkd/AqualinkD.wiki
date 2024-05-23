@@ -206,14 +206,14 @@ sudo ./release/install.sh
 First. A container is NOT the prefered way to install AqualinkD, their are none on the usual advantages that a container can provide that relate to AqualinkD, with one exception :- You don't want to run AqualinkD on a device like a Pi.<br>
 So if your setup means you can run your RS485 cables to a machine / server, then this is a good option.
 
-Since AqualinkD needs to be compiled for the target machine archicture and I am not a fan of using emulation inside or for a Docker (Discussion for a different place). At present AqualinkD does no provide pre-built containers. This however does not mean that install is any different from a usual docker deployment, just the fist time the container is run, it will take a little longer as it will be build on your host machine.
+Since AqualinkD needs to be compiled for the target machine archicture and I am not a fan of using emulation inside or for a Docker (Discussion for a different place). At present AqualinkD does not provide pre-built containers. This however does not mean that install is any different from a usual docker deployment, just the fist time the container is run, it will take a little longer as it will be built on and for your host machine.
 
-AqualinkD also uses a multistage build progress, using one docker to compile/build AqualinkD and a seperate docker to deploy AqualinkD. This is because to run AqualinkD you don't need much, but to build it you need a number of tools. So once build you should / can prune your images to save disk space.
+AqualinkD also uses a multistage build progress, using one container to compile/build AqualinkD and a seperate container to deploy AqualinkD. This is because to run AqualinkD you don't need much, but to build it you need a number of tools. So once build you should / can prune your images & volumes to save disk space.
 
 To Deploy the container.
 
-Simply take the docker-compose.yml from the extras directory [`docker-compose.yml`](https://github.com/sfeakes/AqualinkD/blob/master/extras/docker-compoe.yml) and use in the notmal way for your specific setup.
-Please make sure to read the details of the file below, and modify to your setup.
+Simply take the docker-compose.yml from the release directory [`docker-compose.yml`](https://github.com/sfeakes/AqualinkD/blob/master/release/docker-compoe.yml) and use in the notmal way for your specific setup.
+Please make sure to read the details of the file below, and modify to your setup accordingly.
 
 If using the command line:- Create a directory where you want your container to be run from, place the `docker-compose.yml` into that directory, create a sub-directory called `config`, then run `docker compose up .` (or) `docker-compose up .` depending on the version of docker you have installed.  This will download all necessary immages, build AqualinkD in a build container, then deploy AqualinkD into a different container, then finally run aqualinkd.  Any subsequent times you run `docker compose up .` it will simply run the AqualinkD container.
 ```
@@ -268,15 +268,16 @@ services:
 #### Port
 * Since you have this on a server, I'll assume port 80 is used, so we are mapping port 6171 on the server to 80 on the container.  This means that to get to aqualinkd use `http://<host-ip-address>:6171` in a web brower to get to aqualinkd's web ui.  Change this to whatever you prefer.
 #### Config directory
-* AqualinkD needs an area for config files, that `./config` as per above example, but can be any directory you want, this NEEDS to be mapped to `/aquaconf` inside the container.  You don't need to worry about populating any files in this directory, AqualinkD will do this for you the first time it starts.
+* AqualinkD needs an area for config files, that's' `./config` as per above example, but can be any directory you want, this NEEDS to be mapped to `/aquaconf` inside the container.  You don't need to worry about populating any files in this directory, AqualinkD will do this for you the first time it starts.
   * `aqualinkd.conf` This is the main configuration and will need to be edited for your specific panel.
   * `aqualinkd.schedule` This is AqualinkD scheduler, do not modify this file.
   * `config.js` (optional) if you want to customise the webui, copy this file from AqualinkD repo, place it here and modify as needed.
+* Note, this is the only directory / file(s) you need to worry about when changing container versions and such, everything else is throwaway. (Unless you want to backup your container) 
 #### Logging
-* AqualinkD uses systemd journal for logging, and you shouldn't put systemd inside a container. So AqualinkD adds a lightweight journal to the container that needs to connect to the hosts systemd. The volume mapping lines that contain systemd and journal do just that. These chould not need to be modified.
-  * /var/run/systemd/journal/socket - is so AqualinkD can write to host jourmal
-  * /var/log/journal - is so AqualinkD can read the journal logs
-  * If your system doesn not use systemd, then you can remove these lines, but AaqualinkD managment console (aqmanager) will not have any logging information
+* AqualinkD uses systemd journal for logging. Since you shouldn't really put systemd inside a container (at present, I expect this to change in the future). AqualinkD overcoms this by addind a lightweight journal to the container that really only acts as a passthrough to the hosts systemd. The volume mapping lines that contain systemd and journal do just that. These chould not need to be modified.
+  * /var/run/systemd/journal/socket - is so AqualinkD can write to host journal.
+  * /var/log/journal - is so AqualinkD can read the journal logs.
+  * If your system doesn not use systemd, then you can remove these lines, but AaqualinkD managment console (aqmanager) will not have any logging information.
 * The `logging: driver: journald` is not for aqualinkD, it's for the container. Since we have journal, let's use it for the docker, that way your logs don't go into oblivion like many docker installs.  Simply delete if you don;t want this.
 #### Keeping time
 * AqualinkD needs to know the time and time zone you are in, rather than deploying all this inside the container we take it from the host machine, that's what the `localtime` and `timezone` entries are for. Again these should not need to be modified, unless your host stores this someplace else.
