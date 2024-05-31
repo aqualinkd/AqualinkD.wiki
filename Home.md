@@ -224,7 +224,7 @@ If using the command line:- Create a directory where you want your container to 
 ```
 mkdir ~/aqualinkd
 cd ~/aqualinkd
-wget https://raw.githubusercontent.com/sfeakes/AqualinkD/master/release/docker-compose.yml
+wget https://raw.githubusercontent.com/sfeakes/AqualinkD/master/docker/docker-compose.yml
 mkdir config
 sudo docker compose up
 ```
