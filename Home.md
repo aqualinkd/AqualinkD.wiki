@@ -292,7 +292,8 @@ services:
 #### Keeping time
 * AqualinkD needs to know the time and time zone you are in, rather than deploying all this inside the container we take it from the host machine, that's what the `localtime` and `timezone` entries are for. Again these should not need to be modified, unless your host stores this someplace else.
 
-
+#### Running extra commands
+* If you need to run a command inside the container before aqualinkd starts, create a file called `aqexec-pre.sh` and place it in the `/aquaconf` directory described above. An example of this would be to use SOCAT to bind a port to a device for the EW-11 WIFI module.  Example of this is here [`aqexec-pre.sh`](https://github.com/sfeakes/AqualinkD/blob/master/docker/aqexec-pre.sh)
 
 #
 # PDA
