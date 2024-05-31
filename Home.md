@@ -204,24 +204,29 @@ sudo ./release/install.sh
 ## AqualinkD Docker container <a name="Docker"></a>
 
 First. A container is NOT the prefered way to install AqualinkD, their are none on the usual advantages that a container can provide that relate to AqualinkD, with one exception :- You don't want to run AqualinkD on a device like a Pi.<br>
-So if your setup means you can run your RS485 cables to a machine / server, then this is a good option.
+So if your setup means you can run your RS485 cables to a machine / server, or you want to use a wifi RS485 adapter then this is a good option.
 
-Since AqualinkD needs to be compiled for the target machine archicture and I am not a fan of using emulation inside or for a Docker (Discussion for a different place). At present AqualinkD does not provide pre-built containers. This however does not mean that install is any different from a usual docker deployment, just the fist time the container is run, it will take a little longer as it will be built on and for your host machine.
+Since AqualinkD needs to be compiled for the target machine archicture and I am not a fan of using emulation inside or for a Docker (Discussion for a different place), if one of the official containers does not suit you target machine architecture, it's recomended you build one. This however does not mean that install is any different from a usual docker deployment, just the fist time the container is run, it will take a little longer as it will be built on and for your host machine.
+
+AqualinkD prebuild containers [`here`](https://hub.docker.com/r/sfeakes/aqualinkd/tags) are for the following
+* ARM64 Any Raspberry Pi running a 64bit OS, Apple M1/2, many other ARM devices. (all will be 64 bit OS)
+* AMD64 Any PC running a 64 bit Linux OS.
+* Anything else, please build yourself, with tools supplied it's no harder (or even different) than using an pre-build image.
 
 AqualinkD also uses a multistage build progress, using one container to compile/build AqualinkD and a seperate container to deploy AqualinkD. This is because to run AqualinkD you don't need much, but to build it you need a number of tools. So once build you should / can prune your images & volumes to save disk space.
 
 To Deploy the container.
 
-Simply take the docker-compose.yml from the release directory [`docker-compose.yml`](https://github.com/sfeakes/AqualinkD/blob/master/release/docker-compose.yml) and use in the notmal way for your specific setup.
+Simply take the docker-compose.yml from the release directory [`docker-compose.yml`](https://github.com/sfeakes/AqualinkD/blob/master/docker/docker-compose.yml) and use in the notmal way for your specific setup.
 Please make sure to read the details of the file below, and modify to your setup accordingly.
 
-If using the command line:- Create a directory where you want your container to be run from, place the `docker-compose.yml` into that directory, create a sub-directory called `config`, then run `docker compose up .` (or) `docker-compose up .` depending on the version of docker you have installed.  This will download all necessary immages, build AqualinkD in a build container, then deploy AqualinkD into a different container, then finally run aqualinkd.  Any subsequent times you run `docker compose up .` it will simply run the AqualinkD container.
+If using the command line:- Create a directory where you want your container to be run from, place the `docker-compose.yml` into that directory, create a sub-directory called `config`, then run `docker compose up` (or) `docker-compose up .` depending on the version of docker you have installed.  This will download all necessary immages, build AqualinkD in a build container, then deploy AqualinkD into a different container, then finally run aqualinkd.  Any subsequent times you run `docker compose up .` it will simply run the AqualinkD container.
 ```
 mkdir ~/aqualinkd
 cd ~/aqualinkd
 wget https://raw.githubusercontent.com/sfeakes/AqualinkD/master/release/docker-compose.yml
 mkdir config
-sudo docker compose up .
+sudo docker compose up
 ```
 Once built and you have run it, you can clean up any of the junk used to build the image with `docker image prune`
 
@@ -231,8 +236,13 @@ Example docker-compose.yml
 ```
 services:
   aqualinkd:
-    build:
-      context: https://github.com/sfeakes/AqualinkD-Docker.git#main
+    image: sfeakes/aqualinkd:latest                                          # <- Comment out if building
+    #build:                                                                  # <- Uncomment if building                       
+    #  context: https://github.com/sfeakes/AqualinkD.git#master:docker       # <- Uncomment if building 
+    #  args:                                                                 # <- Uncomment if building 
+    #    AQUALINKD_VERSION: v2.3.6 # Make sure to change to correct version  # <- Uncomment if building 
+    #  tags:                                                                 # <- Uncomment if building
+    #    - aqualinkd:v2.3.6                                                  # <- Uncomment if building
     ports:
       - "6171:80"
     volumes:
