@@ -231,7 +231,7 @@ sudo docker compose up
 Once built and you have run it, you can clean up any of the junk used to build the image with `docker image prune`
 
 
-Their are some things to note in the configiration.  
+Their are some things to note in the configuration.  
 Example docker-compose.yml
 ```
 services:
@@ -498,10 +498,10 @@ convert_mqtt_temp_to_c = yes
 convert_dz_temp_to_c = yes
 ```
 
-Default is to use pool water temperature as spa water temperature when spa is off (and therefor not able to report water temperature).  Enable below to report 0 as the spa temp when spa is off.
-This is for MQTT cnnections, WEB socket and WEB API always report TEMP_UNKNOWN (-999) allowing the consumer to decide how to report. 
+When pool or spa is off, report 0 deg for water temp. If set to no, last known value will be used.
 ```
-report_zero_spa_temp = no
+report_zero_pool_temp = yes
+report_zero_spa_temp = yes
 ```
 
 Default is to not report changes to pool temp when the filter pump is off or in spa mode. Enable below to report 0 as the pool temp when the filter pump is off or when in spa mode.
@@ -528,7 +528,7 @@ AqualinkD will be able to set the light mode/color in eitehr configuration
 IF YOU WANT AQUALINKD TO PROGRAM THE LIGHT MODES, THEN IT MUST NOT BE CONFIGURED AS A LIGHT/SWITCH IN THE JANDY CONTROL PANEL, IT MUST NOT BE CONFIGURED AS A COLOR LIGHT IN THE JANDY CONTROL PANEL.
 
 All lights work with an on/off pulse to set the mode and advance to the next mode, but the timings of these pulses are different between manufactures.  Below are the settings AqualinkD can control, please read your light manufacturer manual and enter the appropiate values.
-Note, The light color names / shows are configured in the web interface. `/var/www/aqualinkd/config.js` -or- `<aqualinkd git directory>/web/config.js`
+Note, The light color names / shows are configured in the web interface. Default location is `/var/www/aqualinkd/config.js`
 
 If you want AqualinkD to control your color light, then the below are important. If you want the control panel to control the light then these can be ignored. 
 Light programming mode. 0=safe mode. Any number greater than 0 is the seconds to wait between button presses.
@@ -585,28 +585,28 @@ RS 16 Panels have no protocol bit representation for AUXB5 to AUXB8, only text, 
 Below is an example of how different Panels map into the buttons.
 ```
 #
-#             |  RS-6 Combo  |  RS-6 Only   | RS-8 Combo   | RS-2/6 Dual  | RS-2/10 Dual |  RS-16 Combo |
+#             |  RS-4 Combo  |  RS-6 Combo  |  RS-6 Only   | RS-8 Combo   | RS-2/6 Dual  | RS-2/10 Dual |  RS-16 Combo |
 #             --------------------------------------------------------------------------------------------
-# Button_01   | Filter Pump  | Filter Pump  | Filter Pump  | Filter Pump  | Filter Pump  | Filter Pump  |
-# Button_02   | Spa          | Aux_1        | Spa          | Spa          | Spa          | Spa          |
-# Button_03   | Aux 1        | Aux 2        | Aux 1        | Aux 1        | Aux 1        | Aux 1        |
-# Button_04   | Aux 2        | Aux 3        | Aux 2        | Aux 2        | Aux 2        | Aux 2        |
-# Button_05   | Aux 3        | Aux 4        | Aux 3        | Aux 3        | Aux 3        | Aux 3        |
-# Button_06   | Aux 4        | Aux 5        | Aux 4        | Aux 4        | Aux 4        | Aux 4        |
-# Button_07   | Aux 5        | Temp 1       | Aux 5        | Aux 5        | Aux 5        | Aux 5        |
-# Button_08   | Pool Heater  | Temp 2       | Aux 6        | Aux 6        | Aux 6        | Aux 6        |
-# Button_09   | Spa Heater   | Solar Heater | Aux 7        | Pool Heater  | Aux B1       | Aux 7        |
-# Button_10   | Solar Heater |              | Pool Heater  | Spa Heater   | Aux B2       | Aux B1       |
-# Button_11   |              |              | Spa Heater   | Solar Heater | Aux B3       | Aux B2       |
-# Button_12   |              |              | Solar Heater |              | Aux B4       | Aux B3       |
-# Button_13   |              |              |              |              | Pool Heater  | Aux B4       |
-# Button_14   |              |              |              |              | Spa Heater   | Aux B5       |
-# Button_15   |              |              |              |              | Solar Heater | Aux B6       |
-# Button_16   |              |              |              |              |              | Aux B7       |
-# Button_17   |              |              |              |              |              | Aux B8       |
-# Button_18   |              |              |              |              |              | Pool Heater  |
-# Button_19   |              |              |              |              |              | Spa Heater   |
-# Button_20   |              |              |              |              |              | Solar Heater |
+# Button_01   | Filter Pump  | Filter Pump  | Filter Pump  | Filter Pump  | Filter Pump  | Filter Pump  | Filter Pump  |
+# Button_02   | Spa          | Spa          | Aux_1        | Spa          | Spa          | Spa          | Spa          |
+# Button_03   | Aux 1        | Aux 1        | Aux 2        | Aux 1        | Aux 1        | Aux 1        | Aux 1        |
+# Button_04   | Aux 2        | Aux 2        | Aux 3        | Aux 2        | Aux 2        | Aux 2        | Aux 2        |
+# Button_05   | Aux 3        | Aux 3        | Aux 4        | Aux 3        | Aux 3        | Aux 3        | Aux 3        |
+# Button_06   | Pool Heater  | Aux 4        | Aux 5        | Aux 4        | Aux 4        | Aux 4        | Aux 4        |
+# Button_07   | Spa Heater   | Aux 5        | Temp 1       | Aux 5        | Aux 5        | Aux 5        | Aux 5        |
+# Button_08   | Solar Heater | Pool Heater  | Temp 2       | Aux 6        | Aux 6        | Aux 6        | Aux 6        |
+# Button_09   |              | Spa Heater   | Solar Heater | Aux 7        | Pool Heater  | Aux B1       | Aux 7        |
+# Button_10   |              | Solar Heater |              | Pool Heater  | Spa Heater   | Aux B2       | Aux B1       |
+# Button_11   |              |              |              | Spa Heater   | Solar Heater | Aux B3       | Aux B2       |
+# Button_12   |              |              |              | Solar Heater |              | Aux B4       | Aux B3       |
+# Button_13   |              |              |              |              |              | Pool Heater  | Aux B4       |
+# Button_14   |              |              |              |              |              | Spa Heater   | Aux B5       |
+# Button_15   |              |              |              |              |              | Solar Heater | Aux B6       |
+# Button_16   |              |              |              |              |              |              | Aux B7       |
+# Button_17   |              |              |              |              |              |              | Aux B8       |
+# Button_18   |              |              |              |              |              |              | Pool Heater  |
+# Button_19   |              |              |              |              |              |              | Spa Heater   |
+# Button_20   |              |              |              |              |              |              | Solar Heater |
 ```
 
 Optional, ( `button_01_pumpID` & `button_01_pumpIndex` ).  
@@ -687,6 +687,7 @@ If using PDA mode, PDA Labels below are of the utmost importance, the PDA labels
 * `button_xx_PDA_label` is Mandatory for PDA only, ignore otherwise.  
 * `button_xx_pumpID`    is Optional, only for VSP information (details below)
 * `button_xx_pumpIndex` is Optional, only for VSP, MUST be the pump number Jandy control panel has it assigned to (1 to 4)
+* `button_??_pumpType`  is Optional  only for VSP, Pump Type, one of the following :- `JANDY ePUMP`, `Pentair VF`, `Pentair VS`
 * `button_xx_lightMode` is Optional, only for colored lights (details below)  
 * `button_xx_dzidx`     is Optional,  the domoiticz virtual device ID.  
 
@@ -829,22 +830,23 @@ Command line options for serial_ligger are :-
 
 * use http://aqualink.ip.address/ or http://aqualink.ip.address/simple.html to access web UI
 
-* Both interfaces, edit `<install_dir>/web/config.js` there are two arrays that can be modified
+* Both interfaces, edit `<install_dir>/config.js` there are two arrays that can be modified
     * `devices` List any device you want to see in there (commanent out the ones you don't), the odrer of that list will be the display order of devices.
         * Note :- By default Solar_Heater and SWG/Percent and are disabeled. 
     * `light_program`  If you have a programable light (and it's configured in `aqualinkd.conf` as a light for AqualinkD to program and not the control panel), then list the light modes here.
 
 * Default interface (not simple.html) has more configuration options  
-    * In `<install_dir>/web/config.js` 
+    * In `<install_dir>/config.js` 
         * `var background_url='hk/background.jpg';` Change that any valid picture or URL. ie `http://192.168.1.224/snap.jpeg` for a camera.
         * `var background_reload = 10;` Change to reload the image ever x seconds, use 0 for static image.
         * `turn_on_sensortiles=true` Tiles that have no state like "Temperature" are shown as off, this wil show them as on.
         * `show_vsp_gpm=false` Variable Speed Pumps will display the "settable" value, ie RPM or GPM depending on model, you can force all to show RPM with this option.
         * `var link_spa_and_spa_heater = true` This will turn on/off the Spa Heater as you turn on/off Spa Mode
         * There are plenty of colors to change if you like.
-        * look in `<install_dir>/web/hk` hopefully customizing icon are self explanatory.
+        * look in `<install_dir>/hk` hopefully customizing icon are self explanatory.
         * icons should be around 50x50 pixles and in PNG format.
-        
+
+* Note default `<install_dir>` is `/var/www/aqualinkd`
 
 #
 # Scheduler
@@ -984,7 +986,7 @@ You can start by using this template.  Copy
  ```
  mqtt_hassio_discover_topic = homeassistant
  ```
- Other configuration options that are highley desired are below.  
+ Other configuration options that are highly desired are below.  
  ```
  convert_mqtt_temp_to_c = no
  mqtt_timed_update = yes
@@ -994,7 +996,12 @@ You can start by using this template.  Copy
  force_SWG = yes
  force_chem_feeder = yes
  ```
-* `convert_mqtt_temp_to_c` Most automation hubs expect temperature in DegC and will then convert to DegF depending on your viewing preferance, Home Assistant is not one of them. So you should turn this off unless you have specifically configured HomeAssistant to receive DegC. <i>Note this means that you can not use both Apple Homekit and HomeAssistant integrations at the same time (unless you configure HomeAssistant to default to DegC)</i> <br>
+ If you have VSP then these become important (see [AqualinkD service configuration](#Configuration) for details)
+ ```
+button_??_pumpIndex = ?
+button_??_pumpType = ?
+ ```
+* `convert_mqtt_temp_to_c` Most automation hubs expect temperature in DegC and will then convert to DegF depending on your viewing preferance, Home Assistant is not one of them. Version 2.3.7 of AqualinkD will nor convert this for you, so you can use both HomeAssistant integrations and Homebridge-AqualinkD <br>
 * `mqtt_timed_update` By default AqualinkD will only post to MQTT when a device has changed, if HomeAssistant doesn't receive a message within a certian time frame, it marks the entity unavailable, this forces AqualinkD to post updates even if a device hasn't changed.<br>
 
 AqualinkD will take some time to discover certian devices on startup, since it posts to the HomeAssistant discover topic at startup these devices may not be available, So you should force these devices to be available at startup. If you do not have a SWG or Chemical Feeder, then set those to no.<br>
@@ -1285,11 +1292,13 @@ If you are having issues of AqualinkD not being responsive to commands or not re
 Look in the logs, if you see lots of checksum errors this is what's causing it. Checksum errors are caused by one of two things, a conflicting device on the RS485 bus or bad wiring.  Use the serial_logger to find out which.  If the serial_logger does not show checksum errors, then it's usually a conflicting device that causing the errors, if you see checksum errors in the serial_loger then it's usually a wiring issue. Replacing the USB2RS485 adapter would be the other problem.
 Go to the [AqualinkD serial logging](#serial_log) section of this Wiki for more information.
 
+<!--
 ### <li> Salt Water Generator bouncing to 0% and back.
 This can happen for multiple reasons. The most common is wiring, the second most common is a VSP pump loosing connection (again sometimes wiring). This has only been reported with Pentair VSP (not Jandy VSP), if the control panel looses connection from the pump it will set the SWG to 0%, then back to it's previous % once the connection is back. I assume it does this to be safe since doesn't know the pump state. The control panel will activly hide this bounce to 0 and back from and devces (like keypads / PDA / iAqualink etc), since AqualinkD reads the SWG messages directly, it shows this bounce.  Usually it's no thing to worry about, but their are two config options you can use to hide this. One turn off reading SWG messages directly `read_RS485_swg = no`, this will make AqualinkD read the % from the control panel, which hides the bounce. Two use the option `swg_zero_ignore_count = 20`, that will make AqualinkD read 0% for 20 consecutive messages before it shows 0%.
 
 ### <li> Salt Water Generator beeping (usually with above bounce)
 Again the most common cause is wiring.  There is one reported case of this happening (that wasn't fixed by wiring) and I think it may be covered in the next section.
+-->
 
 ### <li> Understanging how RS458 with USB works
 RS485 protocol basically works by 
@@ -1443,14 +1452,14 @@ Below is protocols and panel revisions.
 # iAqualink Touch       |                        | 1,2,3,4        | No           | R           | Yes 
 # Tele-Link®            | TELELINK 1             | 1              | ----         | C           | No
 # Auxiliary Power Center| REMOTE PWRCNTR         | 1,2,3          | Yes          |             | No
-# LX Heater             | LX HTR                 | 1,2            | Yes          | H           | No
+# LX Heater             | LX HTR                 | 1,2            | Yes          | H           | Yes
 # AquaPure® Chlorinator | AquaPure               | 1              | ----         | I           | Yes (read only)
 # AquaPalmTM            | AQUAPALM               | 1              | ----         | MMM         | Yes (Beta)
 # RS InterLink          |                        | ----           | ----         | N           | No
-# LXi Heater            | LXi HTR                | 1,2            | Yes          | N           | No
-# Jandy VSP (ePump)     | Jandy ePUMP            | 1,2,3,4        | No           | ??          | No 
+# LXi Heater            | LXi HTR                | 1,2            | Yes          | N           | Yes
+# Jandy VSP (ePump)     | Jandy ePUMP            | 1,2,3,4        | No           | ??          | Yes 
 # Pentair VSP (VF/VS)   | Intelliflo VS or VF    | 16 total       | No           | ??          | Yes (read only)
-#
+# iAquaLink 2.0         | iAQUALINK              | ??             | No           | R           | No
 
 * Unit order. Yes means that the unit number must be set correctly or the device will not work properly. The unit number is set by slide-on jumpers, a DIP switch, or a wire, depending on the type of device.
 **If an AquaLink PC is online, there must NOT be an All Button or OneTouch jumpered, as in number 4.
