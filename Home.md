@@ -299,13 +299,14 @@ services:
 # PDA
 ## Notes on Aqualink PDA only (non RS panels)<a name="PDA"></a>
 
-It is recomended that you upgrade your PDA only chip to a RS & PDA chip in your control panel, here is information to do that: [Upgrade PDA to RS](https://github.com/sfeakes/AqualinkD/wiki/Upgrading-Jandy-Aqualink-PDA-to-RS-panel)<br>
 PDA only panels are supported in AqualinkD but there are limitations :-
 * Can switch devices on/off.
 * Can set and read heater setpoints.
 * Can set and read SWG information. 
 * Freeze protect setpoints will depend on your panel version.
-* Programming light for different modes is NOT supported; only on/off will work.
+* Color Lights / Programming light for different modes is NOT supported; only on/off will work.
+* VSP Changing RPM is not supported.
+* Virtual Button / One Touch Buttons are not supported.
 * It is very important to label the devices acurately in the AqualinkD configuration as to how they are actually displayed on the Real PDA.  This is the only way AqualinkD can do device mapping.
 * It will be slow to turn a device on or off (~5 seconds) since the panel has to be put in programming mode.
 * While the Jandy control panel can support up to 4 PDA's; it can only support one being awake at any given time. For this reason AqualinkD will go into sleep mode ASAP to let other PDA's work. It will wake every 30 seconds to poll for any device changes, and will wake at any MQTT / WebAPI request, it will action that request and go to sleep again, for these reasons AqualinkD can seem slow to update status. There is a configuration option to turn this sleep mode "off" but it will render a real Jandy PDA inoperable. Leaving the AqualinkD web page open in any browser will stop AqualinkD going to sleep (this is by design).
@@ -628,23 +629,27 @@ Set Colored Lights.  All colored light modes are set by cycling or pulsing on/of
 
 Below is the table of lights & modes that Jandy control panel can configure.
 ```
-----------------------------------------------------------------------------------------------------------
-   | 1=Jandy        | 2=Jandy LED    | 3=SAm/SAL      | 4=Color Logic  | 5=Intellibrite | 6=Dimmer       |
-----------------------------------------------------------------------------------------------------------
- 1 | Alpine White   | Alpine White   | White          | Voodoo Lounge  | SAm            | 25%            |
- 2 | Sky Blue       | Sky Blue       | Light Green    | Blue Sea       | Party          | 50%            |
- 3 | Cobalt Blue    | Cobalt Blue    | Green          | Royal Blue     | Romance        | 75%            |
- 4 | Caribbean Blue | Caribbean Blue | Cyan           | Afternoon Skies| Caribbean      | 100%           |
- 5 | Spring Green   | Spring Green   | Blue           | Emerald        | American       |                |
- 6 | Emerald Green  | Emerald Green  | Lavender       | Sangria        | Cal Sunset     |                |
- 7 | Emerald Rose   | Emerald Rose   | Magenta        | Cloud White    | Royal          |                |
- 8 | Magenta        | Magenta        |                | Twilight       | Blue           |                |
- 9 | Violet         | Violet         |                | Tranquility    | Green          |                |
-10 | Color Splash   | Slow Splash    |                | Gemstone       | Red            |                |
-11 |                | Fast Splash    |                | USA            | White          |                |
-12 |                | USA - Show     |                | Mardi Gras     | Magenta        |                |
-13 |                | Fat Tuesday    |                | Cool Cabaret   |                |                |
-14 |                | Disco Tech     |                |                |                |                | 
+--------------------------------------------------------------------------------------------------------------------------
+   | 1=Jandy Color  | 2=Jandy LED    | 3=SAm/SAL      | 4=Color Logic  | 5=Intellibrite | 6=Hawy Uni Colr| 10=Dimmer     |
+--------------------------------------------------------------------------------------------------------------------------
+ 1 | Alpine White   | Alpine White   | White          | Voodoo Lounge  | SAm            | Voodoo Lounge  | 25%           |
+ 2 | Sky Blue       | Sky Blue       | Light Green    | Blue Sea       | Party          | Deep Blue Sea  | 50%           |
+ 3 | Cobalt Blue    | Cobalt Blue    | Green          | Royal Blue     | Romance        | Royal Blue     | 75%           |
+ 4 | Caribbean Blue | Caribbean Blue | Cyan           | Afternoon Skies| Caribbean      | Afternoon Skies| 100%          |
+ 5 | Spring Green   | Spring Green   | Blue           | Emerald        | American       | Aqua Green     |               |
+ 6 | Emerald Green  | Emerald Green  | Lavender       | Sangria        | Cal Sunset     | Emerald        |               |
+ 7 | Emerald Rose   | Emerald Rose   | Magenta        | Cloud White    | Royal          | Cloud White    |               |
+ 8 | Magenta        | Magenta        |                | Twilight       | Blue           | Warm Red       |               |
+ 9 | Garnet Red     | Violet         |                | Tranquility    | Green          | Flamingo       |               |
+10 | Violet         | Slow Splash    |                | Gemstone       | Red            | Vivid Violet   |               |
+11 | Color Splash   | Fast Splash    |                | USA            | White          | Sangria        |               |
+12 |                | USA - Show     |                | Mardi Gras     | Magenta        | Twilight       |               |
+13 |                | Fat Tuesday    |                | Cool Cabaret   |                | Tranquility    |               |
+14 |                | Disco Tech     |                |                |                | Gemstone       |               | 
+15 |                |                |                |                |                | USA            |               |
+16 |                |                |                |                |                | Mardi Gras     |               |
+17 |                |                |                |                |                | Cool Cabaret   |               | 
+                      
 ```
 
 Labels for standard butons RS-8 Combo panel used as example.
@@ -756,6 +761,21 @@ button_12_label=Solar Heater
 button_12_PDA_label=EXTRA AUX
 
 # There are plenty more buttons to configure on RS12 & RS16 panels.
+```
+
+Virtual Buttons, most panels support a limited number of virtual buttons. Jandy Panels Rev Yg and newer support numerous custom named virtual buttons.  Default ones are "Spa Mode" "Clean Mode" and the "One Touch #".  You can add these to AqualinkD by using the virtual_button config options.  Few things to consider, these are only supported if you are using `extended_device_id of (0x30,0x31,0x32,0x33)`. Since their is no ID in the pentair protocol for virtual buttons, It's still quicker for AqualinkD to do to select multiple physical buttons. ie, Virtual button "Spa Mode" will turn on pump, set valves to spa, turn on spa heater.  It's quicker to hit those 3 buttons in the UI, or queu the 3 commands from your home automation hub, than it is for AqualinkD to find the "Spa Mode" button and select it.
+But with Rev Yg they do have other uses, or say for instance you have a VSP that's NOT wired to a Jandy Circuit, you can assign the information to a virtual button.  Some common examples are below.
+Note each button must have a number assigned, and they need to increment.
+```
+virtual_button_01_label = Clean Mode
+virtual_button_02_label = Spa Mode
+virtual_button_03_label = All OFF
+virtual_button_04_label = OneTouch 4
+
+virtual_button_05_label = Virtual Pump
+virtual_button_05_pumpIndex=1
+virtual_button_05_pumpType=Pentair VF
+virtual_button_05_pumpID=0x99
 ```
 
 Once configured, start AqualinkD
