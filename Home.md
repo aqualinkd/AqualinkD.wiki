@@ -574,11 +574,13 @@ Simply change these to your setup, valid options for wach button are :-
 None of these are mandatory unless you have PDA or RS16 panel, then _label is mandatory
 * RS16 note The RS protocol doesn't support a binary button state for buttons 14 to 17 (AuxB5 to AuxB8), so the only way AqualinkD can get the state is to read text on the labels, so `Button_14_label, Button_15_label, Button_16_label & Button_17_label` MUST be set and to the identical value the control panel has those labels.
 ```
-button_??_label=Filter Pump  <Label you want to see>  
-button_??_dzidx=37           <Domoticz IDX>  
-button_??_pumpID=0x60        <RS485 ID of VSP>  
-button_??_pumpIndex=1        <Pump index Jandy panel is configured to use>  
-button_??_lightMode=4        <Color light mode>  
+button_??_label=Filter Pump    <Label you want to see>  
+button_??_dzidx=37             <Domoticz IDX>  
+button_??_pumpID=0x60          <RS485 ID of VSP>  
+button_??_pumpIndex=1          <Pump index Jandy panel is configured to use>
+Button_??_pumpName=My Pump     <RS Panel Rev Yq supports custom names for pumps, this MUST be set here>
+button_??_pumpType=Pentair VF  <Pump Type, one of the folowing :- JANDY ePUMP, Pentair VF, Pentair VS>  
+button_??_lightMode=4          <Color light mode>  
 ```
 If using PDA mode, The Labels below are of the utmost importance, the labels MUST match the labels in the "EQUIPTMENT ON/OFF" menu of the PDA device.    
 RS 16 Panels have no protocol bit representation for AUXB5 to AUXB8, only text, so as with PDA Those labels MUST match the control panel.  
@@ -848,7 +850,10 @@ Command line options for serial_ligger are :-
 # Web Config
 ## AqualinkD WEB UI configuration<a name="AqualinkDweb"></a>
 
-* use http://aqualink.ip.address/ or http://aqualink.ip.address/simple.html to access web UI
+* use http://aqualink.ip.address/ to access web UI
+
+* Note, aqualinkd uses very heavy browser cache so any changes to config.js will require you to clear the browser cache.  THE most common problem when people modify the config is not clearing browser cache.
+
 
 * Both interfaces, edit `<install_dir>/config.js` there are two arrays that can be modified
     * `devices` List any device you want to see in there (commanent out the ones you don't), the odrer of that list will be the display order of devices.
