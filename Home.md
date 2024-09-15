@@ -4,6 +4,7 @@
 
 * [Hardware - Computer](#computer)
 * [Hardware - Connecting RS485 to control panel](#RS485)
+* [Simple Install AqualinkD](#SimpleInstall)
 * [Installing AqualinkD](#Install)
 * [Make AqualinkD](#Make)
 * [Upgrading AqualinkD to latest release](#Upgrade)
@@ -113,7 +114,7 @@ That should give you lots of junk and a few words like below:
 If you get this far, things are looking good.  Go to installing AqualinkD.
 
 #
-## Simple install; trust everything<a name="Simple Install"></a>
+## Simple install; trust everything<a name="SimpleInstall"></a>
 
 If you are using a raspberry PI with Raspbain you can simply use the below to install. 
 Install first time. (This installs a script to your machine, and executes it)
