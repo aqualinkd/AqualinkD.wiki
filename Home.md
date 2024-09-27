@@ -474,6 +474,8 @@ read_RS485_JXi = yes
 read_RS485_LX = yes
 ```
 
+* Note the below options starting with `force_` will help aqualinkd-homebridge users. If you have / use these devices (SWG, Heater,Freeze protect, Chemical feeder) and are using homekit it's worth turning them on. These specific devices can take some time for AqualinkD to find, and since aqualinkd-homebridge will dynamically configure new (and delete old) devices, if aqualinkd-homebridge starts at the same time as AqualinkD, and AqualinkD has not found all the devices, it can create a problem where devices are deleted then re-added. 
+
 If you have a SWG, set this to "yes". AqualinkD can only detect a SWG if it's actually generating due to the way the protocol works, so after a restart you will not be able to see/access a SWG until the the next time the pump cycles.  This will force AqualinkD to setup a SWG on startup.
 ```
 force_SWG = yes
