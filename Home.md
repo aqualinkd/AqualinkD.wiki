@@ -592,7 +592,7 @@ Below is an example of how different Panels map into the buttons.
 ```
 #
 #             |  RS-4 Combo  |  RS-6 Combo  |  RS-6 Only   | RS-8 Combo   | RS-2/6 Dual  | RS-2/10 Dual |  RS-16 Combo |
-#             --------------------------------------------------------------------------------------------
+#             ----------------------------------------------------------------------------------------------------------
 # Button_01   | Filter Pump  | Filter Pump  | Filter Pump  | Filter Pump  | Filter Pump  | Filter Pump  | Filter Pump  |
 # Button_02   | Spa          | Spa          | Aux_1        | Spa          | Spa          | Spa          | Spa          |
 # Button_03   | Aux 1        | Aux 1        | Aux 2        | Aux 1        | Aux 1        | Aux 1        | Aux 1        |
@@ -628,16 +628,17 @@ Format is `button_01_pumpID=0x60`
 
 Set Colored Lights.  All colored light modes are set by cycling or pulsing on/off commands to the light. Jandy control panel can do this for most lights depending on version, or you can get AqualinkD do it in cases your panel doesn't support your specific light or a specific mode you may want. In both cases AqualinkD can set the specific light mode, but you must configure if AqualinkD pulses the on/off or if AqualinkD tells the Control Panle to pulse the on/off. You do this by setting a light mode to a specific button. Light mode 0 is AqualinkD programs the color, anything else is let the control panel set the color.
   * You can not mix n match, if your control panel is configured for a color light on a button then you MUST let AqualinkD know that by setting a light mode other than 0, and aqualinkd will not program the light color.
-  * `button_xx_lightMode=` (0=Aqualink program, 1=Jandy, 2=Jandy LED, 3=SAm/SAL, 4=Color Logic, 5=Intellibrite)
+  * `button_xx_lightMode=` (0=Aqualink program, 1=Jandy Color, 2=Jandy LED, 3=SAm/SAL, 4=Color Logic, 5=Intellibrite, 6=Haywood Universal Color, 10=Dimmer, 11=Dimmer2)
+  * Dimmer and Dommer2 are the same light, dut Dimmer will use the panel options 25%,50%,75%,100%, Dimmer2 will use full range of 0 to 100% (Note Dimmer2 requires `rssa_device_id=0x48` to be set, and for the Panel to support that)
   * If you use mode 0 please make sure to check/set these value (same as V1.x), details are configuration.
   * If you use mode 1-6 your control panel HAS to be configured for that same light type (below)
 
 Below is the table of lights & modes that Jandy control panel can configure.
 ```
---------------------------------------------------------------------------------------------------------------------------
-   | 1=Jandy Color  | 2=Jandy LED    | 3=SAm/SAL      | 4=Color Logic  | 5=Intellibrite | 6=Hawy Uni Colr| 10=Dimmer     |
---------------------------------------------------------------------------------------------------------------------------
- 1 | Alpine White   | Alpine White   | White          | Voodoo Lounge  | SAm            | Voodoo Lounge  | 25%           |
+------------------------------------------------------------------------------------------------------------------------------------------
+   | 1=Jandy Color  | 2=Jandy LED    | 3=SAm/SAL      | 4=Color Logic  | 5=Intellibrite | 6=Hawy Uni Colr| 10=Dimmer     | 11=Dimmer2    |
+------------------------------------------------------------------------------------------------------------------------------------------
+ 1 | Alpine White   | Alpine White   | White          | Voodoo Lounge  | SAm            | Voodoo Lounge  | 25%           | Full range
  2 | Sky Blue       | Sky Blue       | Light Green    | Blue Sea       | Party          | Deep Blue Sea  | 50%           |
  3 | Cobalt Blue    | Cobalt Blue    | Green          | Royal Blue     | Romance        | Royal Blue     | 75%           |
  4 | Caribbean Blue | Caribbean Blue | Cyan           | Afternoon Skies| Caribbean      | Afternoon Skies| 100%          |
@@ -768,14 +769,27 @@ button_12_PDA_label=EXTRA AUX
 # There are plenty more buttons to configure on RS12 & RS16 panels.
 ```
 
-Virtual Buttons, most panels support a limited number of virtual buttons. Jandy Panels Rev Yg and newer support numerous custom named virtual buttons.  Default ones are "Spa Mode" "Clean Mode" and the "One Touch #".  You can add these to AqualinkD by using the virtual_button config options.  Few things to consider, these are only supported if you are using `extended_device_id of (0x30,0x31,0x32,0x33)`. Since their is no ID in the pentair protocol for virtual buttons, It's still quicker for AqualinkD to do to select multiple physical buttons. ie, Virtual button "Spa Mode" will turn on pump, set valves to spa, turn on spa heater.  It's quicker to hit those 3 buttons in the UI, or queu the 3 commands from your home automation hub, than it is for AqualinkD to find the "Spa Mode" button and select it.
-But with Rev Yg they do have other uses, or say for instance you have a VSP that's NOT wired to a Jandy Circuit, you can assign the information to a virtual button.  Some common examples are below.
-Note each button must have a number assigned, and they need to increment.
+Virtual Buttons. most panels support a limited number of virtual buttons. Default ones are `All Off`, `Spa Mode`, `Clean Mode` and `One Touch ?`.  You can add these to AqualinkD by using the virtual_button config options. These are only supported if you are using `extended_device_id of (0x30,0x31,0x32,0x33)`.<br>
+`virtual_button_??_label` is mandatory (`??` is a number of your choosing).<br>
+`virtual_button_??_onetouchID = #` If you are using the OneTouch buttons 1 to 6, you should use the id here, `#` is the onetouch number (1 to 6). These buttons have a specific ID in the jandy protocol, so by setting this it will make it a lot faster.   
+
+With Panel Rev Yg added multiple custom virtual buttons with more configuration options, if you are using one of these then only use the `virtual_button_??_label=` 
+
+Other options, say for instance you have a VSP that's NOT wired to a Jandy Circuit, you can assign the RPM/GPM/Watts information to a virtual button.<br>
+
+Some common examples are below.
+Note each button must have a number assigned, and they need to increment from 1
 ```
 virtual_button_01_label = Clean Mode
+virtual_button_01_onetouchID = 3
+
 virtual_button_02_label = Spa Mode
+virtual_button_02_onetouchID = 2
+
 virtual_button_03_label = All OFF
-virtual_button_04_label = OneTouch 4
+virtual_button_03_onetouchID = 1
+
+virtual_button_04_label = My Custom Button
 
 virtual_button_05_label = Virtual Pump
 virtual_button_05_pumpIndex=1
