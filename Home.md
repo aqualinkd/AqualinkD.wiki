@@ -40,7 +40,7 @@ Raspberry Pi Zero is the perfect device for this software but any Linux device w
 
 All Raspberry PI's (except Pi4) are inherently unstable devices to be running 24/7/365 in default Linux configurations. This is due to the way the hardware address the CF card, a power outage will generally cause CF card corruption. Pi 4 have addressed the hardware limitation, more recent version of RaspberryOS have overcome this for all Pi version.
 
-To make this extremely stable installation, my recommendation is to use what is called a "read only root" installation of Linux. Converting Raspbian to this is quite simple but will require some Linux knowledge. There are two methods; one uses overlayfs and if you are not knowledgeable in Linux this is the easiest option. There are a some downsides to this method on a PI, so my preferred method is to simply use tmpfs on it's own without overlayfs ontop, this is easier to setup initially, but will probably require a few custom things to get right as some services will fail. Once you are up and running you should research this topic. My Pi Zero running AqualinkD has been running like this 24/7/365 for over 8 years without one failuer or CF corruption. There are plenty of resources and even some scripts that will do everything for you.  Below are two links that explain the process. 
+To make this extremely stable installation, my recommendation is to use what is called a "read only root" installation of Linux. Converting Raspbian to this is quite simple but will require some Linux knowledge. There are two methods; one uses overlayfs and if you are not knowledgeable in Linux this is the easiest option. There are a some downsides to this method on a PI, so my preferred method is to simply use tmpfs on it's own without overlayfs on top, this is easier to setup initially, but will probably require a few custom things to get right as some services will fail. Once you are up and running you should research this topic. My Pi Zero running AqualinkD has been running like this 24/7/365 for over 8 years without one failure or CF corruption. There are plenty of resources and even some scripts that will do everything for you.  Below are two links that explain the process. 
 
 [Good overlayfs tutorial on PI Forums](https://www.raspberrypi.org/forums/viewtopic.php?t=161416)
 
@@ -133,7 +133,7 @@ Once you have run the above there will be a script in your home directory `aqua.
 
 ```
 
-The script downloads the latest version from github AND installs to your filesystem, AND starts / stops deamon.<br>
+The script downloads the latest version from github AND installs to your filesystem, AND starts / stops daemon.<br>
 MAKE SURE TO CONFIGURE AQUALINKD PROPERLY.
 
 
@@ -440,6 +440,19 @@ If you used the install script and didn't receive any cron warnings, you should 
 enable_scheduler = yes
 ```
 
+If you are going to use AqualinkD or your home automation hub for your pool equipment schedules, then this section is relent 
+Check if button_01 (usually Pump) is scheduled to run after an event that may have turned it off, and set it to run.
+Only for RS panels, Will not work for PDA panels.
+Example below is if pump is turned off due to power reset, freezeprotect kicking in or swg boots is turned off between 6am and 11pm then turn the pump on.
+You can leave `scheduler_check_pumpon_hour` & `scheduler_check_pumpoff_hour` commented out and AqualinkD will try to find the hours from the actual aqualinkd schedule. If you are using your home automation hub for the schedule, then these MUST be set
+```
+scheduler_check_pumpon_hour = 6
+scheduler_check_pumpoff_hour = 23
+scheduler_check_poweron = yes
+scheduler_check_freezeprotectoff = yes
+scheduler_check_boostoff = yes
+```
+
 Putting AqualinkD to sleep when in PDA mode after inactivity:
 If you have a Jandy PDA then this MUST be set to "yes" as the controller can only support one PDA at any given time. If you don't have a Jandy PDA leave this at "no" and AqualinkD will be a lot quicker.
 AqualinkD will sleep as it has nothing to do and will wake every 30 seconds to update status. Having Web UI open will force AqualinkD not to sleep. 
@@ -515,15 +528,23 @@ report_zero_pool_temp = no
 ```
 
 MQTT Server connection information
-If you don't use MQTT, comment all this out, if you use MQTT but not Domoticz MQTT then comment out the two _dz_ topics.
+If you are connecting to home automation hub through MQTT (and not web API) then below are needed. (obviously you need to have MQTT already running on your network)
 ```
 mqtt_address = localhost:1883
 mqtt_user = someusername    
 mqtt_passwd = somepassword
-#mqtt_dz_pub_topic = domoticz/in
-#mqtt_dz_sub_topic = domoticz/out
 mqtt_aq_topic = aqualinkd
-#mqtt_hassio_discover_topic = homeassistant
+```
+
+If you use Domoticz for your automation hub then below are needed
+```
+mqtt_dz_pub_topic = domoticz/in
+mqtt_dz_sub_topic = domoticz/out
+```
+
+If you use Home Assistant and want AqualinkD to create the devices for you, you can use the below.
+```
+mqtt_hassio_discover_topic = homeassistant
 ```
 
 If you have colored lights, then can be programmed by control panel or AqualinkD (if control panel version doesn't support specific light or light mode you want then use AqualinkD to program it, if it does then use the control panel).
@@ -552,6 +573,27 @@ light_programming_initial_on=15
 Turn the light off for the below time before start programming pulses.
 ```
 light_programming_initial_off=12
+```
+
+Configure the light programs you light supports. (again only needed if you want AqualinkD to program the light, and not the control panel)
+```
+light_program_01 = Voodoo Lounge - Show
+light_program_02 = Blue Sea
+light_program_03 = Royal Blue
+light_program_04 = Afternoon Skies
+light_program_05 = Aqua Green
+light_program_06 = Emerald
+light_program_07 = Cloud White
+light_program_08 = Warm Red
+light_program_09 = Flamingo
+light_program_10 = Vivid Violet
+light_program_11 = Sangria
+light_program_12 = Twilight - Show
+light_program_13 = Tranquility - Show
+light_program_14 = Gemstone - Show
+light_program_15 = USA - Show
+light_program_16 = Mardi Gras - Show
+light_program_17 = Cool Cabaret - Show
 ```
 
 
@@ -694,13 +736,13 @@ These are all the button labels you want to use for the web interface and Domoti
 Simply change these to your setup, comment out ones that end in _dzidx if you don't use Domoticz.  
 If using PDA mode, PDA Labels below are of the utmost importance, the PDA labels MUST match the labels in the "EQUIPMENT ON/OFF" menu of the PDA device.  
 
-* `button_xx_label`     is Mandatory in all configurations  
-* `button_xx_PDA_label` is Mandatory for PDA only, ignore otherwise.  
-* `button_xx_pumpID`    is Optional, only for VSP information (details below)
-* `button_xx_pumpIndex` is Optional, only for VSP, MUST be the pump number Jandy control panel has it assigned to (1 to 4)
+* `button_??_label`     is Mandatory in all configurations  
+* `button_??_PDA_label` is Mandatory for PDA only, ignore otherwise.  
+* `button_??_pumpID`    is Optional, only for VSP information (details below)
+* `button_??_pumpIndex` is Optional, only for VSP, MUST be the pump number Jandy control panel has it assigned to (1 to 4)
 * `button_??_pumpType`  is Optional  only for VSP, Pump Type, one of the following :- `JANDY ePUMP`, `Pentair VF`, `Pentair VS`
-* `button_xx_lightMode` is Optional, only for colored lights (details below)  
-* `button_xx_dzidx`     is Optional,  the domoiticz virtual device ID.  
+* `button_??_lightMode` is Optional, only for colored lights (details below)  
+* `button_??_dzidx`     is Optional,  the domoiticz virtual device ID.  
 
 `button_xx_pumpID`, If you have a Variable Speed Pump, then assign the RS485 ID to the button below so RPM/GPH/WATTS are displayed.  
 Format is button_01_pumpID=0x60.   Leave blank/comment out if you don't have a VSP.  
@@ -769,7 +811,8 @@ button_12_PDA_label=EXTRA AUX
 # There are plenty more buttons to configure on RS12 & RS16 panels.
 ```
 
-Virtual Buttons. most panels support a limited number of virtual buttons. Default ones are `All Off`, `Spa Mode`, `Clean Mode` and `One Touch ?`.  You can add these to AqualinkD by using the virtual_button config options. These are only supported if you are using `extended_device_id of (0x30,0x31,0x32,0x33)`.<br>
+Virtual Buttons. most panels support a limited number of virtual buttons. Default ones are `All Off`, `Spa Mode`, `Clean Mode` and `One Touch ?`.  You can add these to AqualinkD by using the virtual_button config options. These are only supported if you are using `extended_device_id of (0x30,0x31,0x32,0x33)`, and have `enable_iaqualink=yes` set.
+
 `virtual_button_??_label` is mandatory (`??` is a number of your choosing).<br>
 `virtual_button_??_onetouchID = #` If you are using the OneTouch buttons 1 to 6, you should use the id here, `#` is the onetouch number (1 to 6). These buttons have a specific ID in the jandy protocol, so by setting this it will make it a lot faster.   
 
@@ -1233,6 +1276,7 @@ aqualinkd/Filter_Pump
 aqualinkd/Spa_Mode       
 aqualinkd/Aux_?                     (<?=1 to 7>)
 aqualinkd/Aux_B?                    (<?=1 to 8> RS12 & RS16 panels only)
+aqualinkd/Aux_V?                    (<?=1 to 20> Any virtual devices you may have defined)
 aqualinkd/Aux_?/delay               (<?=1 to 7>) (0 off, 1 on. If a device has been turned on, but a delayed start is active. Same as flashing LED on keypad)
 aqualinkd/Aux_?/timer               (0 off, 1 on. Timer is active)
 aqualinkd/Aux_?/timer/duration      (Duration left on timer, in minutes)
@@ -1271,6 +1315,7 @@ aqualinkd/Alive                     (Last Will Message, 0 = aqualinkd offline, 1
 aqualinkd/Filter_Pump/RPM           (VSP RPM Information if available)
 aqualinkd/Filter_Pump/Watts         (VSP Watt Information if available)
 aqualinkd/Filter_Pump/GPM           (VSP GPM Information if available)
+aqualinkd/Filter_Pump/Speed         (VSP Speed as a percent)
 aqualinkd/Aux_?/RPM                 (<?=1 to 7>. If Aux_? is assigned to a VSP pumpID and information is available)
 aqualinkd/Aux_?/Watts               (<?=1 to 7>. If Aux_? is assigned to a VSP pumpID and information is available)
 aqualinkd/Aux_?/GPM                 (<?=1 to 7>. If Aux_? is assigned to a VSP pumpID and information is available)
@@ -1292,9 +1337,10 @@ aqualinkd/SWG/Percent/set
 aqualinkd/SWG/Percent_f/set          ( Set % as a degF to degC conversion for Homekit)
 aqualinkd/Freeze_Protect/setpoint/set
 
-# Change Pump RPM/GPM. RPM or GPM will be dependant on pump config.
+# Change Pump RPM/GPM/Speed. RPM or GPM will be dependant on pump config. Speed is a %.
 aqualinkd/Pump_?/GPM/set      (? = 1 to 4)
 aqualinkd/Pump_?/RPM/set      (? = 1 to 4)
+aqualinkd/Pump_?/Speed/set     (? = 1 to 4)
 aqualinkd/Filter_Pump/RPM/set (can also address pump through label and not #)
 
 # Set color light mode. 
