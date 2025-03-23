@@ -401,6 +401,7 @@ panel_type_rs = (yes or no)   (RS panel. Panel Supports all protocols)
 The id of the Aqualink terminal device.
 Working RS ID's are 0x0a 0x0b 0x09 0x08    <- 0x08 is usually taken
 If your panel is a PDA only model, then PDA device ID is 0x60. Other panels support up to 4 PDA's on ID's 0x61, 0x62, 0x63. But you should never need to use those ID's as PDA mode is NOT recomended to use unless you absolutly have no other option.
+As of Version 2.6.0 you can set `device_id` to `0xFF` and aqualinkd will try to autoconfigure the following for you `device_id` `rssa_device_id` `extended_device_id` & `enable_iaqualink`. If you use this options EVERY time aqualinkd starts it will go into auto configuration mode (making startup slow). Once you have started in this mode once, head over to aqmanager and save the config once AqualinkD has found and set the ID.
 ```
 device_id=0x0a
 ```
@@ -420,12 +421,9 @@ Valid ID's are 0x30, 0x31, 0x32 & 0x33. for Aqualink Touch.
 ```
 extended_device_id=0x41
 ```
-
-If you have extended_device_id set, then you can also use that ID for programming some features.
-This means that you can turn things on/off while AqualinkD is programming certian features.
-At the moment only heater setpoints & swg boost is on the extended device programming
+If using 0x30 to 0x33 for `extended_device_id` AND you do not have a Jandy iAqualink 2.0/3.0 device attached then enable the below. It will make virtual / one-touch buttons a lot faster.
 ```
-extended_device_id_programming = yes
+enable_iaqualink=yes
 ```
 
 Keep the panel time synced with systemtime.  Make sure to set systemtime / NTP correctly. 
@@ -814,8 +812,8 @@ button_12_PDA_label=EXTRA AUX
 Virtual Buttons. most panels support a limited number of virtual buttons. Default ones are `All Off`, `Spa Mode`, `Clean Mode` and `One Touch ?`.  You can add these to AqualinkD by using the virtual_button config options. These are only supported if you are using `extended_device_id of (0x30,0x31,0x32,0x33)`, and have `enable_iaqualink=yes` set.
 
 `virtual_button_??_label` is mandatory (`??` is a number of your choosing).<br>
+`virtual_button_??_altLabel = ` If the button has labels that can change (eg Heat Pump / Chiller) use this option.
 `virtual_button_??_onetouchID = #` If you are using the OneTouch buttons 1 to 6, you should use the id here, `#` is the onetouch number (1 to 6). These buttons have a specific ID in the jandy protocol, so by setting this it will make it a lot faster.   
-
 With Panel Rev Yg added multiple custom virtual buttons with more configuration options, if you are using one of these then only use the `virtual_button_??_label=` 
 
 Other options, say for instance you have a VSP that's NOT wired to a Jandy Circuit, you can assign the RPM/GPM/Watts information to a virtual button.<br>
@@ -832,12 +830,30 @@ virtual_button_02_onetouchID = 2
 virtual_button_03_label = All OFF
 virtual_button_03_onetouchID = 1
 
-virtual_button_04_label = My Custom Button
+virtual_button_04_label = Heat Pump
+virtual_button_04_altlabel = Chiller
 
 virtual_button_05_label = Virtual Pump
 virtual_button_05_pumpIndex=1
 virtual_button_05_pumpType=Pentair VF
 virtual_button_05_pumpID=0x99
+```
+
+You can also read system sensors and that information
+
+`sensor_??_path =` That path to the system file/sensor to read<br>
+`sensor_??_label =` The Label you want to use for this sensor<br>
+`sensor_01_factor =` Any multiplication you want to use on the sensor value.  ie system temperatures are usually in millidegrees Celsius so you need to divide by 1000 to get DegC. (or divide by 0.001)<br>
+
+First example is CPU temperature on must SBC's, second is GPU temperature on Radxa Zero 3.  You can also use this to read GPIO's, This mean you will need to export the GPIO to the file system (depending on OS you are using) 
+```
+sensor_01_path=/sys/class/thermal/thermal_zone0/temp
+sensor_01_label=CPU
+sensor_01_factor=0.001000
+
+sensor_02_path=/sys/class/thermal/thermal_zone1/temp
+sensor_02_label=GPU
+sensor_02_factor=0.001000
 ```
 
 Once configured, start AqualinkD
@@ -939,7 +955,7 @@ Command line options for serial_ligger are :-
 
 * This does not overide, modify or change any schedules you have programed at the Jandy panel, so it's best to clear all panel schedules.
 * To enable AqualnkD scheduler, make sure `enable_scheduler = yes` is in `aqualinkd.conf`
-* The Scheduler is shown be selecting the time in the top left of the WebUI.
+* The Scheduler is shown by selecting the time in the top left of the WebUI.
 * AqualinkD scheduler depends on cron.d, so a version of cron that supports cron.d must be installed AND enabeled. Look in file `/etc/defaults/cron` for a line like below
 ```
 # Extra options for cron, see cron(8)
@@ -965,7 +981,7 @@ Their are also plenty of resources online that explain cron scheduling.
 Access AqualinkD Manager using aqmanager.html (example URL below)
 http://aqualink.ip.address/aqmanager.html
 
-### AQManager is in expermental release at the moment
+
 It's purpose is to control and configure AqualinkD without the need of manually editing the configuration files.
 At present you can re-start aqualinkd, change logging parameters, down load logs, run serial logger.
 Below is an example.
@@ -975,7 +991,10 @@ Logging options
 * Log Level -> This changes the entire AqualinkD logging to the selected level
 * Debug Mask -> This will set a specific subsystem of AqualinkD into debug logging.  ie `RS Serial` will just put the RS485 serial comunication into debugging mode.
 
-
+As of version 2.6.0 you can now edit AqualinkD's configuration through aqmanager. *(This is expermental)*
+* Please note you *MUST* restart aqualinkd for many settings to take effect once you have saved them.
+* Don't forget the advanced button to show more config options.
+![](https://raw.githubusercontent.com/wiki/sfeakes/AqualinkD/aqmanager-config.png)
 #
 # AqualinkD Log
 ## AqualinkD Log (from version 2.3.3)<a name="log"></a>
