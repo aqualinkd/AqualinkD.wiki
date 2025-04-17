@@ -36,26 +36,38 @@
 # Computer
 ## Hardware - Computer<a name="computer"></a>
 
+### TL;DR
+* Recommended computer / SBC 
+  * Radxa Zero 3W (with eMMC), Base model with 8gb eMMC / 1gb mem is more than enough
+     - or 
+  * Raspberry Pi Zero (with RO root file system)
+* Recommended RS485 Interface & Power. 
+  * [AqualinkD-Hat](https://github.com/chrisdaun/pi-zero-serial-hat)
+    - or
+  * [FTDI USB-RS485-WE-1800-BT](https://www.amazon.com/gp/product/B01HI9CMT2/ref=as_li_tl?ie=UTF8&camp=1789&creative=9325&creativeASIN=B01HI9CMT2&linkCode=as2&tag=aqualinkd-20&linkId=3df06631e1294f62257208f912951b1d)  
+
+#### Details
 Raspberry Pi Zero is the perfect device for this software but any Linux device with a USB connection will also work.  AqualinkD comes pre-compiled for Raspberry PI, but all the source is available and designed to be compiled on any Linux based OS with no external dependencies, making it very simple for compiled for any Linux device. Even if you have never compiled anything before. It's been tested on a myriad of different devices, so if your preference is something other than a Raspberry Pi Zero you will be fine as long as it can run Linux.
 
-All Raspberry PI's (except Pi4) are inherently unstable devices to be running 24/7/365 in default Linux configurations. This is due to the way the hardware address the CF card, a power outage will generally cause CF card corruption. Pi 4 have addressed the hardware limitation, more recent version of RaspberryOS have overcome this for all Pi version.
+All Raspberry PI's are inherently unstable devices to be running 24/7/365 in default Linux configurations. This is due to the way the hardware address the CF card, a power outage will generally cause CF card corruption. Pi 4 have addressed the hardware limitation, more recent version of RaspberryOS have overcome this for all Pi version. But CF card corruption can always cause issues
 
-To make this extremely stable installation, my recommendation is to use what is called a "read only root" installation of Linux. Converting Raspbian to this is quite simple but will require some Linux knowledge. There are two methods; one uses overlayfs and if you are not knowledgeable in Linux this is the easiest option. There are a some downsides to this method on a PI, so my preferred method is to simply use tmpfs on it's own without overlayfs on top, this is easier to setup initially, but will probably require a few custom things to get right as some services will fail. Once you are up and running you should research this topic. My Pi Zero running AqualinkD has been running like this 24/7/365 for over 8 years without one failure or CF corruption. There are plenty of resources and even some scripts that will do everything for you.  Below are two links that explain the process. 
+To make this extremely stable installation, recommendation is to use what is called a "read only root" installation of Linux. Converting Raspbian to this is quite simple but will require some Linux knowledge. There are two methods; one uses overlayfs and if you are not knowledgeable in Linux this is the easiest option. There are a some downsides to this method on a PI, so my preferred method is to simply use tmpfs on it's own without overlayfs on top, this is easier to setup initially, but will probably require a few custom things to get right as some services will fail. Once you are up and running you should research this topic. My Pi Zero running AqualinkD has been running like this 24/7/365 for over 8 years without one failure or CF corruption. There are plenty of resources and even some scripts that will do everything for you.  Below are two links that explain the process. 
 
 [Good overlayfs tutorial on PI Forums](https://www.raspberrypi.org/forums/viewtopic.php?t=161416)
-
 [My preferred way to impliment](https://hallard.me/raspberry-pi-read-only/)
 
-I have my own scripts to do this for me, and probably won't ever document or publish them, but thay are very similar to the 2nd link above.
-
 If your hardware supports booting of anything other than a CF card (like the Pi 3), I strongly suggest you use that options with some form of SSD as it's a lot easier then RO Root described above.
+
+Outside of Raspberry SBC's, their are many manufactures who have incorporated eMMC (like SSD chip) into their SBC's, these overcome all the issues listed above and are far more stable, but usually don't come with such a mature OS like Raspbery.
+Radxa Zero3 is one such device, it combines Raspberry Zero device footprint with eMMC.
 
 #
 # RS485
 ## Hardware - Connecting RS485 to control panel<a name="RS485"></a>
 
-
-You will need a USB2RS485 adapter [This one is highly recommended](https://www.amazon.com/gp/product/B01HI9CMT2/ref=as_li_tl?ie=UTF8&camp=1789&creative=9325&creativeASIN=B01HI9CMT2&linkCode=as2&tag=aqualinkd-20&linkId=3df06631e1294f62257208f912951b1d). For more information on adapters and RS485 wiring [click here for RS485 overview and adapters](#RS485-adapters).  
+You will need a RS485 interface. 
+[AqualinkD Serial Hat](https://github.com/chrisdaun/pi-zero-serial-hat) is opensource hardware designed specifically for this purpose. It will power the SBC and provide RS485 connection all from the Jandy RS485 wiring.
+For off the shelf hardware, you can use USB2RS485 adapter [This one is highly recommended](https://www.amazon.com/gp/product/B01HI9CMT2/ref=as_li_tl?ie=UTF8&camp=1789&creative=9325&creativeASIN=B01HI9CMT2&linkCode=as2&tag=aqualinkd-20&linkId=3df06631e1294f62257208f912951b1d). For more information on adapters and RS485 wiring [click here for RS485 overview and adapters](#RS485-adapters).  
 The adapter connects the computer running AqualinkD to the RS485 interface used by your pool equipment.  (If you have an inside controller / keypad mounted on your wall this is usually the best place, if not, the outside control panel is the next best place).
 The simplest configuration is to connect the data + and data - from the USB2RS485 adapter to the data + and data - lines of the RS485 interface of any piece of pool equipment.  Some USB adapters will have 3,4 or 6 connections, the 3rd is for ground, This can be important or problematic depending on your specific install, and the 4th power should generally not be used a USB2serial adapter. Standard RS485 pool equipment cable is 4 wires, (Data + & - and Power + & Ground -).
 The wire colors will depend on your installation, and label colors have changed over the years so it is hard to tell you exactly what colors to connect to.  You should get your pool equipment manual and check but below is the most common information.
@@ -115,13 +127,14 @@ If you get this far, things are looking good.  Go to installing AqualinkD.
 
 #
 ## Simple install; trust everything<a name="SimpleInstall"></a>
-
+<!--
 If you are using a raspberry PI with Raspbain you can simply use the below to install. 
 Install first time. (This installs a script to your machine, and executes it)
 ```
 cd ~
 curl -s https://raw.githubusercontent.com/sfeakes/AqualinkD/master/extras/aqua.sh -o aqua.sh && chmod 755 aqua.sh && ./aqua.sh release
 ```
+
 Once you have run the above there will be a script in your home directory `aqua.sh` this is what you run from now on to perform upgrades.
 
 ```
@@ -132,8 +145,17 @@ Once you have run the above there will be a script in your home directory `aqua.
 ~/aqua.sh clean        <- Remove everything, including configuration files
 
 ```
+-->
+If you are using a raspberry PI with Raspbain (or equivelent) you can simply use the below to install. 
+Install first time, or to upgrade existing AqualinkD installation. 
 
-The script downloads the latest version from github AND installs to your filesystem, AND starts / stops daemon.<br>
+```
+`curl -fsSL https://install.aqualinkd.com | sudo bash -s -- latest` 
+  -or- 
+`curl -fsSL https://raw.githubusercontent.com/aqualinkd/AqualinkD/master/release/remote_install.sh | sudo bash -s -- latest`
+```
+
+The script downloads the latest version from github AND installs to your filesystem, sets AqualinkD as a daemon to stat at runtime.<br>
 MAKE SURE TO CONFIGURE AQUALINKD PROPERLY.
 
 
@@ -192,7 +214,10 @@ As of V2.3.3 AqualinkD uses systemd journal for logging, so to build with everyt
 # Upgrade
 ## Upgrading AqualinkD<a name="Upgrade"></a>
 
-If you installed AqualinkD using the above you can upgrade AqualinkD to the latest version with these commands.
+Version 2.6.2 or AqualinkD introduced self-upgrade process, simply to to aqmanager and hit the update button.
+If you installed AqualinkD using the automated process, simply run that again. [Simple Install AqualinkD](#SimpleInstall)
+
+If you installed AqualinkD using the above manual process you can upgrade AqualinkD to the latest version with these commands.
 
 ```
 cd ~/software/AqualinkD
@@ -1611,7 +1636,9 @@ The termination resistors are their to prodide clear signals and stop reflection
 
 ### Picking the right RS485 Adapter.
 
-With referance to the wiring above, many USB2RS485 adapters don't have the ground wire they only have 2 (data+ & -), and when they do they are not always correctly protected and that can cause a problem in the RS485 bus, like a nearby lightning strike, to kill the adapter (and sometimes the computer it's connected to). But in most cases the lack or ground will not cause you any major problems. But if you are having RS485 issues this is the first point to check.
+Prefered hardware is [AqualinkD Serial Hat](https://github.com/chrisdaun/pi-zero-serial-hat) this is opensource hardware designed specifically to connect and power Raspberry Pi style devices from the RS485 buss.
+
+Other option is to use USB2RS485 adapter. Many USB2RS485 adapters don't have the ground wire they only have 2 (data+ & -), and when they do they are not always correctly protected and that can cause a problem in the RS485 bus, like a nearby lightning strike, to kill the adapter (and sometimes the computer it's connected to). But in most cases the lack or ground will not cause you any major problems. But if you are having RS485 issues this is the first point to check.
 Most (but not all) Pool equiptment has built in termination that can't be changed. Most cheap USB2RS485 adapters are also terminated internally. So this means if you blindly connect everything together you'll end up with too many terminations on the RS485 bus and that will also cause you problems.
 
 The jandy RS485 bus will have aproximatly 20~30 messages a second when not much is going on, and will goes up from their depending on what devices are on the bus and how they are interacting with the control panel. AqualinkD (along with all devices) will read each message and make a quick decision, (ignore message, reply to message, act on message and reply). Since this specific RS485 implimentation is half-duplex, this means that while the interface needs to both read and write, it can't actually do both at the same time. This means that something needs to flip a switch in the adapter to set it to read OR write mode. Most / all adapters do this automatically by making a guess depending on TX/RX pin states. Ontop of that USB chips and/or OS Kernel will also cache messages, and the Jandy protocol only has a message TO id, not a message FROM id (so message order is highley important). So when you have ~30 messages a second on the bus that need to be read and about 0.1 of a second to reply, any form of read / write delay can cause havoc. The combination on these problems togeter means that USB2RS485 adapter choice is important. This is also more important for a Jandy control panel vs a Pentair since the Pentair RS485 protocol has a FROM id, so message order is not as important.  
