@@ -92,6 +92,34 @@ Recommended wire is 24AWG twisted pair. Complete info is in below paragraph take
 The RS-422 specification recommends 24AWG twisted pair cable with a shunt capacitance of 16 pF per foot and 100 ohm characteristic impedance. While the RS-485 specification does not specify cabling, these recommendations should be used for RS-485 systems as well.
 
 #
+## AqualinkD HAT
+
+If you are using the AqualinkD hat, this uses GPIO pins 8 and 10 for the serial connection. On a Raspberry Pi this is simple to setup, but can get complicated on other OS's and Boards.
+
+Raspberry Pi is special in that it uses it's own bootloader and is very sophisticated / specific to the Pi. 
+
+On Raspberry Pi (auto).
+* Run `sudo raspi-config`
+  * Navigate to Interface Options and enable Serial
+
+On Raspberry Pi (manual).
+* Edit `/boot/config.txt`
+  * add line `enable_uart=1`
+* Edit `/boot/cmdline.txt`
+  * Remove `console=serial0,115200`, this can be replaced with `console=tty1`
+
+You will end up with a device `/dev/ttyS0` that you can use as your serial port `serial_port=/dev/ttyS0` in `aqualinkd.conf`
+
+On any other SBC / OS (That I know of) you will need to do multiple things. 
+* Disable U_BOOT waiting for input.
+  * All use `U_BOOT` or something similar as a generic bootloader. By default this will print out boot options in a serial terminal `ie Select 1 to boot Linux, 2 to boot Linux in X mode`, and will pause for X seconds waiting for user input, if no input is detected, it will continue with normal boot. (BTW, This is usually why other SBC's take longer to boot than a Pi). Since your serial is connected to the RS485 cables of the Jandy Control panel, it will detect input (while garbage) and just sit their indefinably. So first thing to do is look at how to turn off this on your specific SBC / OS.
+* Kernel Debug / Console
+  * Most OS's will also use this TTY serial after the bootloader for debug or other system messages. Again you need to turn this off for your selected OS.  This will confuse both Jandy and AqualinkD.  Hint if it kind-a looks like it's working but you get a ton of bad packet messages, this is probably the cause.
+* How to do both of the above, will depend on SBC and OS, you should search those forums as it's a normal thing to do. 
+* The aqualinkd-radxa repo has a script to do this for you on the Radxa OS.
+
+
+#
 ## USB Device on RaspberryPi / Linux computer
 
 Connect the USB2RS485 adapter to your RaspberryPI and find out the USB port. 
