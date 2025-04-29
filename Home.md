@@ -106,9 +106,9 @@ On Raspberry Pi (manual).
 * Edit `/boot/config.txt`
   * add line `enable_uart=1`
 * Edit `/boot/cmdline.txt`
-  * Remove `console=serial0,115200`, this can be replaced with `console=tty1`
+  * Remove the part of the bootup line that has `console=serial0,115200`, this can be replaced with `console=tty1` or equiv.
 
-You will end up with a device `/dev/ttyS0` that you can use as your serial port `serial_port=/dev/ttyS0` in `aqualinkd.conf`
+Reboot and you will end up with a device `/dev/ttyS0` that you can use as your serial port `serial_port=/dev/ttyS0` in `aqualinkd.conf`
 
 On any other SBC / OS (That I know of) you will need to do multiple things. 
 * Disable U_BOOT waiting for input.
@@ -116,7 +116,7 @@ On any other SBC / OS (That I know of) you will need to do multiple things.
 * Kernel Debug / Console
   * Most OS's will also use this TTY serial after the bootloader for debug or other system messages. Again you need to turn this off for your selected OS.  This will confuse both Jandy and AqualinkD.  Hint if it kind-a looks like it's working but you get a ton of bad packet messages, this is probably the cause.
 * Enable UART overlay
-  * You will need to enable the specific UART for the GPIO chip your board has.  Again, this is specific to OS / SBC.
+  * You will need to enable the specific UART for the GPIO chip your board has.  Again, this is specific to OS / SBC. Usually their is a config tool to do this. Basically all that tool does is edit the appropriate boot file and add a line like `fdtoverlays  /boot/dtbo/rk3568-uart2-m0.dtbo`
 
 * How to do all of the above, will depend on SBC and OS, you should search those forums as it's a normal thing to do. 
 
