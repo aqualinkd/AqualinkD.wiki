@@ -115,8 +115,17 @@ On any other SBC / OS (That I know of) you will need to do multiple things.
   * All use `U_BOOT` or something similar as a generic bootloader. By default this will print out boot options in a serial terminal `ie Select 1 to boot Linux, 2 to boot Linux in X mode`, and will pause for X seconds waiting for user input, if no input is detected, it will continue with normal boot. (BTW, This is usually why other SBC's take longer to boot than a Pi). Since your serial is connected to the RS485 cables of the Jandy Control panel, it will detect input (while garbage) and just sit their indefinably. So first thing to do is look at how to turn off this on your specific SBC / OS.
 * Kernel Debug / Console
   * Most OS's will also use this TTY serial after the bootloader for debug or other system messages. Again you need to turn this off for your selected OS.  This will confuse both Jandy and AqualinkD.  Hint if it kind-a looks like it's working but you get a ton of bad packet messages, this is probably the cause.
-* How to do both of the above, will depend on SBC and OS, you should search those forums as it's a normal thing to do. 
-* The aqualinkd-radxa repo has a script to do this for you on the Radxa OS.
+* Enable UART overlay
+  * You will need to enable the specific UART for the GPIO chip your board has.  Again, this is specific to OS / SBC.
+
+* How to do all of the above, will depend on SBC and OS, you should search those forums as it's a normal thing to do. 
+
+
+The aqualinkd-radxa repo has a script to do this for you on the Radxa OS.<br>
+Once you have done the steps above you should end up with a device /dev/ttyS? (? = 0, 1, 2 or 3), depending on the GPIO setup of your board.
+* Raspberry Pi is ttyS0
+* Radxa is ttyS2
+* Banana Pi Zero is ttyS3
 
 
 #
