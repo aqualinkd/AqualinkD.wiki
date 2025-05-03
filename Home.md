@@ -66,29 +66,43 @@ Radxa Zero3 is one such device, it combines Raspberry Zero device footprint with
 ## Hardware - Connecting RS485 to control panel<a name="RS485"></a>
 
 You will need a RS485 interface. 
-[AqualinkD Serial Hat](https://github.com/chrisdaun/pi-zero-serial-hat) is opensource hardware designed specifically for this purpose. It will power the SBC and provide RS485 connection all from the Jandy RS485 wiring.
-For off the shelf hardware, you can use USB2RS485 adapter [This one is highly recommended](https://www.amazon.com/gp/product/B01HI9CMT2/ref=as_li_tl?ie=UTF8&camp=1789&creative=9325&creativeASIN=B01HI9CMT2&linkCode=as2&tag=aqualinkd-20&linkId=3df06631e1294f62257208f912951b1d). For more information on adapters and RS485 wiring [click here for RS485 overview and adapters](#RS485-adapters).  
-The adapter connects the computer running AqualinkD to the RS485 interface used by your pool equipment.  (If you have an inside controller / keypad mounted on your wall this is usually the best place, if not, the outside control panel is the next best place).
+* [AqualinkD Serial Hat](https://github.com/chrisdaun/pi-zero-serial-hat) is opensource hardware designed specifically for this purpose. It will power the SBC and provide RS485 connection all from the Jandy RS485 wiring.
+* For off the shelf hardware, you can use USB2RS485 adapter [This one is highly recommended](https://www.amazon.com/gp/product/B01HI9CMT2/ref=as_li_tl?ie=UTF8&camp=1789&creative=9325&creativeASIN=B01HI9CMT2&linkCode=as2&tag=aqualinkd-20&linkId=3df06631e1294f62257208f912951b1d). 
+* For more information on adapters and RS485 wiring [click here for RS485 overview and adapters](#RS485-adapters).  
+
+The adapter connects the computer running AqualinkD to the RS485 interface used by your pool equipment. There for a wired connection between the adapter and control panel (or power center) is needed. The best place to tap into these RS485 wires is
+1) If you have an inside controller / keypad mounted on your wall this is usually the best place, 
+2) if not, the outside control panel is the next best place).
+
+<!--
 The simplest configuration is to connect the data + and data - from the USB2RS485 adapter to the data + and data - lines of the RS485 interface of any piece of pool equipment.  Some USB adapters will have 3,4 or 6 connections, the 3rd is for ground, This can be important or problematic depending on your specific install, and the 4th power should generally not be used a USB2serial adapter. Standard RS485 pool equipment cable is 4 wires, (Data + & - and Power + & Ground -).
 The wire colors will depend on your installation, and label colors have changed over the years so it is hard to tell you exactly what colors to connect to.  You should get your pool equipment manual and check but below is the most common information.
-The control panel will have a 4 post connector at the top right, (some will have 2). This is the RS485 interface.  The wire colors will be labeled but not with what they actually do.  This is usually (Green, Yellow, Black, Red).
+The control panel will have a 4 post connector at the top right, (some will have 2). This is the RS485 interface.  
+-->
+The wire colors will be labeled.  This is usually (Green, Yellow, Black, Red).
 
 ![](https://raw.githubusercontent.com/wiki/sfeakes/AqualinkD/panel-jandy.png)
 
 
-In this example, you want the Yellow & Black wires, (Pin 2 & Pin 3), connect these to your RS4852USB adapter.  You can always pick these wires up from any wired control panel inside your house.
+If your particular installation follows the jandy wiring colors, you want the Yellow & Black wires, (Pin 2 & Pin 3), connect these to your RS4852USB adapter data pins.  You can always pick these wires up from any wired control panel inside your house.
 Pins are usually as follows
 
-| RS Panel | USB Adapter | Description | Connection |
-| --- | --- | --- | --- |
-| Pin #2 Black | RS485 #A | Data + | (Connect #2 to #A) |
-| Pin #3 Yellow | RS485 #B | Data - | (Connect #3 to #B) |
+| RS Panel | Description | USB Adapter | RS485 Hat
+| --- | --- | --- | ---
+| Pin #1 Red | Power + | Do not connect | Pin #1 (+)|
+| Pin #2 Black | Data + | A | Pin #3 (A)
+| Pin #3 Yellow | Data - | B | Pin #4 (B)
+| Pin #4 Green | Ground | Do not connect | Pin #2 (-) |
 
-###Note on wire.
+### Note on wire.
 The wire and connections are very critical to getting a clean signal, if you get a lot of "checksum errors" in the logs this is usually due to wiring problems.
 
 Recommended wire is 24AWG twisted pair. Complete info is in below paragraph taken from [RS Cable Selection](http://www.bb-elec.com/Learning-Center/All-White-Papers/Serial/Cable-Selection-for-RS422-and-RS485-Systems/Cable-Selection-for-RS-422-and-RS-485-Systems.PDF)
+* Amazon has appropriate cable in correct color [here](https://www.amazon.com/4-Conductor-Wire-Insulation-NAC-Cables/dp/B013QW5EA4/)
+* Amazon incorrect color but better price [here](https://www.amazon.com/Conductor-Electrical-Stranded-Extension-Automotive/dp/B0CFJXMDT3/?th=1) 
+* Homedepot has security cable of same spec, but is not the correct color [here](https://www.homedepot.com/p/Southwire-By-the-Foot-22-4-Gray-Stranded-CU-CL3R-Shielded-Security-Cable-57572499/204725191)
 
+Specifications.<br>
 The RS-422 specification recommends 24AWG twisted pair cable with a shunt capacitance of 16 pF per foot and 100 ohm characteristic impedance. While the RS-485 specification does not specify cabling, these recommendations should be used for RS-485 systems as well.
 
 #
