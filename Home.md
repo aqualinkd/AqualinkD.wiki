@@ -440,28 +440,33 @@ This is usually only used when debugging a problem.~~
 #log_file=/var/log/aqualinkd.log
 ```
 
+### Log Level
 Log level. [DEBUG_SERIAL, DEBUG, INFO, NOTICE, WARNING, ERROR]  
 Pick the highest level, and all levels below will be sent to syslog and/or log_file. Your syslog settings may be set to only display messages above a certian level in which case make sure you use the log_file settings to capture everything
 ```
 log_level=NOTICE
 ```
 
+#### display warnings in web
 Display any ERROR or Warning messages in web interface.
 ```
 display_warnings_in_web=false
 ```
 
+#### socket port
 The socket port that the web daemon listens to  
 If you change this from 80, remember to update aqualink.service.avahi
 ```
 socket_port=80
 ```
 
+#### serial port
 The serial port the daemon access to read the Aqualink RS8.
 ```
 serial_port=/dev/ttyUSB0
 ```
 
+#### panel type
 Your RS panel size. ie 4, 6, 8, 12 or 16 relates to RS4, RS6, RS8, RS12 or RS16.
 VERY important that you select 12 or 16, if you have either of those size panels.
 Also don't think setting a 12 when you have a 8 will give you 4 more accessories to control, it won't the
@@ -487,6 +492,7 @@ panel_type_pda = (yes or no)  (PDA panel. only set this if you have to. Panel ON
 panel_type_rs = (yes or no)   (RS panel. Panel Supports all protocols)
 ```
 
+#### device id
 The id of the Aqualink terminal device.
 Working RS ID's are 0x0a 0x0b 0x09 0x08    <- 0x08 is usually taken
 If your panel is a PDA only model, then PDA device ID is 0x60. Other panels support up to 4 PDA's on ID's 0x61, 0x62, 0x63. But you should never need to use those ID's as PDA mode is NOT recomended to use unless you absolutly have no other option.
@@ -495,12 +501,13 @@ As of Version 2.6.0 you can set `device_id` to `0xFF` and aqualinkd will try to 
 device_id=0x0a
 ```
 
-
+#### rssa device id
 The ID for rssa_device_id settings, This is for V2.2.1 and above ONLY. If you do NOT have the Jandy RS serial adapter connected to the RS485 bus then this should be used for quicker heater setpoint changes and/or RS16 panels. There is only one known ID at present.
 ```
 rssa_device_id=0x48
 ```
 
+#### extended device id
 The ID for extended settings, This is for V2.x and above ONLY.  
 These are to enable Variable Speed Pump information, Chemlink, (one touch macros) & Extended Progamming.  
 Do not enable this if you don't need it, you'll just waste memory and cpu cycles.  
@@ -510,16 +517,20 @@ Valid ID's are 0x30, 0x31, 0x32 & 0x33. for Aqualink Touch.
 ```
 extended_device_id=0x41
 ```
+
+#### enable iaqualink
 If using 0x30 to 0x33 for `extended_device_id` AND you do not have a Jandy iAqualink 2.0/3.0 device attached then enable the below. It will make virtual / one-touch buttons a lot faster.
 ```
 enable_iaqualink=yes
 ```
 
+#### keep panel time synced
 Keep the panel time synced with systemtime.  Make sure to set systemtime / NTP correctly. 
 ```
 keep_paneltime_synced = yes
 ```
 
+#### enable scheduler
 Enable AqualinkD scheduler.
 A version of cron that supports cron.d must be installed for the scheduler to work.
 If you used the install script and didn't receive any cron warnings, you should be good to go.
@@ -527,19 +538,22 @@ If you used the install script and didn't receive any cron warnings, you should 
 enable_scheduler = yes
 ```
 
+#### pump events
 If you are going to use AqualinkD or your home automation hub for your pool equipment schedules, then this section is relent 
 Check if button_01 (usually Pump) is scheduled to run after an event that may have turned it off, and set it to run.
 Only for RS panels, Will not work for PDA panels.
 Example below is if pump is turned off due to power reset, freezeprotect kicking in or swg boots is turned off between 6am and 11pm then turn the pump on.
-You can leave `scheduler_check_pumpon_hour` & `scheduler_check_pumpoff_hour` commented out and AqualinkD will try to find the hours from the actual aqualinkd schedule. If you are using your home automation hub for the schedule, then these MUST be set
+You can leave `event_check_pumpon_hour` & `event_check_pumpoff_hour` commented out and AqualinkD will try to find the hours from the actual aqualinkd schedule. If you are using your home automation hub for the schedule, then these MUST be set
 ```
-scheduler_check_pumpon_hour = 6
-scheduler_check_pumpoff_hour = 23
-scheduler_check_poweron = yes
-scheduler_check_freezeprotectoff = yes
-scheduler_check_boostoff = yes
+event_check_use_scheduler_times = yes
+event_poweron_check_pump = yes
+event_freezeprotectoff_check_pump = yes
+event_boostoff_check_pump = yes
+event_check_pumpon_hour = 6
+event_check_pumpoff_hour = 23
 ```
 
+#### pda sleep mode
 Putting AqualinkD to sleep when in PDA mode after inactivity:
 If you have a Jandy PDA then this MUST be set to "yes" as the controller can only support one PDA at any given time. If you don't have a Jandy PDA leave this at "no" and AqualinkD will be a lot quicker.
 AqualinkD will sleep as it has nothing to do and will wake every 30 seconds to update status. Having Web UI open will force AqualinkD not to sleep. 
@@ -547,11 +561,13 @@ AqualinkD will sleep as it has nothing to do and will wake every 30 seconds to u
 pda_sleep_mode = yes
 ```
 
+#### debug RSprotocol
 Leave this at "No" or commented out. Please see forum for more information, only set to yes when logging information to support new devices. Information will be written to /tmp/RS485.log
 ```
 debug_RSProtocol_packets = no
 ```
 
+#### re485 frame delay
 Number of milliseconds between sending a reply to control panel.  
 * Since PDA panels are slower than RS panels it is advised to set this to 4 for PDA panels.
 * If you have a Pentair VSP, it's also advisable to set this to 4. Since the Pentaiir VSP uses a different protocol to Jandy, this will allow time for the VSP to send it's alive command.  
@@ -559,6 +575,7 @@ Number of milliseconds between sending a reply to control panel.
 rs485_frame_delay = 4
 ```
 
+#### read RS485 devices directly
 Read status information directly from devices on the RS485 bus. AqualinkD will pick up all information from the control panel, but in many cases there is more information available that's not displayed. Use this to enable picking up information from the device directly.  
 Also note that the panel activly hides information from you. During time when the panel is changing VSP RPM (or the panel looses connection with the pump, which does happen a lot), the panel will actually tell the SWG to go to 0% but will still display a valid % on the jandy keypad.  So if you notice this it is perfectly normal and NOT a bug. If you don't like seeing the exact details of the device then don't uncomment the lines below.  
 swg = Salt Water Generator  
@@ -574,6 +591,7 @@ read_RS485_JXi = yes
 read_RS485_LX = yes
 ```
 
+#### force devices
 * Note the below options starting with `force_` will help aqualinkd-homebridge users. If you have / use these devices (SWG, Heater,Freeze protect, Chemical feeder) and are using homekit it's worth turning them on. These specific devices can take some time for AqualinkD to find, and since aqualinkd-homebridge will dynamically configure new (and delete old) devices, if aqualinkd-homebridge starts at the same time as AqualinkD, and AqualinkD has not found all the devices, it can create a problem where devices are deleted then re-added. 
 
 If you have a SWG, set this to "yes". AqualinkD can only detect a SWG if it's actually generating due to the way the protocol works, so after a restart you will not be able to see/access a SWG until the the next time the pump cycles.  This will force AqualinkD to setup a SWG on startup.
@@ -586,9 +604,9 @@ AqualinkD can take sime time to find heater setpoints (if they exist), This will
 force_PS_setpoints = yes
 ```
 
-If equiptment is in freeze protect mode some commands like pump_off/spa_on are ignored.  You can force these to work by setting the below.
+Same as PS_setpoints but for freeze protect
 ```
-override_freeze_protect = no
+force_frzprotect_setpoints = yes
 ```
 
 AqualinkD can take sime time to find chemical feeder (if panel supports it), This will force the chemical feeder to be listed on startup.
@@ -596,24 +614,33 @@ AqualinkD can take sime time to find chemical feeder (if panel supports it), Thi
 force_chem_feeder = yes
 ```
 
+AqualinkD can take time to find a heatpump/chiller. This will force AqualinkD to configure one.
+```
+force_chiller = yes
+```
+
+#### override freeze protect
+If equiptment is in freeze protect mode some commands like pump_off/spa_on are ignored.  You can force these to work by setting the below.
+```
+override_freeze_protect = no
+```
+
+#### convert deg C to F
 Convert Deg F to Deg C when posting to Domoticz or MQTT. Most automation hobs will only accept temperatures in Deg C, and most Jandy control panels are set for Deg F.  So setting these will convert the temperatures for you.  Web interface and Web API's will not do any conversion.
 ```
 convert_mqtt_temp_to_c = yes
 convert_dz_temp_to_c = yes
 ```
 
-When pool or spa is off, report 0 deg for water temp. If set to no, last known value will be used.
+#### report zero temps
+Default is to not report changes to pool temp when the filter pump is off or in spa mode. Enable below to report 0 as the pool temp when the filter pump is off or when in spa mode.
+This is for MQTT cnnections only, WEB socket and WEB API always report TEMP_UNKNOWN (-999) allowing the consumer to decide how to report.
 ```
 report_zero_pool_temp = yes
 report_zero_spa_temp = yes
 ```
 
-Default is to not report changes to pool temp when the filter pump is off or in spa mode. Enable below to report 0 as the pool temp when the filter pump is off or when in spa mode.
-This is for MQTT cnnections only, WEB socket and WEB API always report TEMP_UNKNOWN (-999) allowing the consumer to decide how to report.
-```
-report_zero_pool_temp = no
-```
-
+#### MQTT
 MQTT Server connection information
 If you are connecting to home automation hub through MQTT (and not web API) then below are needed. (obviously you need to have MQTT already running on your network)
 ```
@@ -634,6 +661,7 @@ If you use Home Assistant and want AqualinkD to create the devices for you, you 
 mqtt_hassio_discover_topic = homeassistant
 ```
 
+#### Color Lights (AqualinkD controlled)
 If you have colored lights, then can be programmed by control panel or AqualinkD (if control panel version doesn't support specific light or light mode you want then use AqualinkD to program it, if it does then use the control panel).
 AqualinkD will be able to set the light mode/color in eitehr configuration
 
@@ -684,6 +712,7 @@ light_program_17 = Cool Cabaret - Show
 ```
 
 
+#### Domoticz IDs
 Everything in this section is for Domoticz ID's. So if it ends with dzidx and you don't use Domoticz, then simply comment it out and move on.
 Domoticz ID's for sensors, get the ID from your Domoticz Virtual Sensor (described in Domoticz section), and place it here.
 ```
@@ -700,7 +729,9 @@ use_panel_aux_labels=no
 ```
 
 
-
+#### Circuits
+or
+#### Button configuration
 These are all the button labels / options / pump and light configurations you want to use.  
 Simply change these to your setup, valid options for wach button are :-  
 None of these are mandatory unless you have PDA or RS16 panel, then _label is mandatory
@@ -898,6 +929,7 @@ button_12_PDA_label=EXTRA AUX
 # There are plenty more buttons to configure on RS12 & RS16 panels.
 ```
 
+#### virtual buttons
 Virtual Buttons. most panels support a limited number of virtual buttons. Default ones are `All Off`, `Spa Mode`, `Clean Mode` and `One Touch ?`.  You can add these to AqualinkD by using the virtual_button config options. These are only supported if you are using `extended_device_id of (0x30,0x31,0x32,0x33)`, and have `enable_iaqualink=yes` set.
 
 `virtual_button_??_label` is mandatory (`??` is a number of your choosing).<br>
@@ -928,6 +960,7 @@ virtual_button_05_pumpType=Pentair VF
 virtual_button_05_pumpID=0x99
 ```
 
+#### external censors
 You can also read system sensors and that information
 
 `sensor_??_path =` That path to the system file/sensor to read<br>
