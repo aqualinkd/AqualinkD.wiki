@@ -440,7 +440,7 @@ This is usually only used when debugging a problem.~~
 #log_file=/var/log/aqualinkd.log
 ```
 
-### Log Level
+#### Log Level
 Log level. [DEBUG_SERIAL, DEBUG, INFO, NOTICE, WARNING, ERROR]  
 Pick the highest level, and all levels below will be sent to syslog and/or log_file. Your syslog settings may be set to only display messages above a certian level in which case make sure you use the log_file settings to capture everything
 ```
