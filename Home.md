@@ -424,6 +424,7 @@ sudo systemctl stop aqualinkd
 
 Edit the configutation file `/etc/aqualinkd.conf` so it is appropiate for your setup.
 
+#### Web Directory
 The directory where the web files are stored.
 You can leave this alone on a default installation.
 ```
