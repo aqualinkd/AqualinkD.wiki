@@ -96,8 +96,10 @@ Pins are usually as follows
 
 ### Note on wire.
 The wire and connections are very critical to getting a clean signal, if you get a lot of "checksum errors" in the logs this is usually due to wiring problems.
-
+<!--
 Recommended wire is 24AWG twisted pair. Complete info is in below paragraph taken from [RS Cable Selection](http://www.bb-elec.com/Learning-Center/All-White-Papers/Serial/Cable-Selection-for-RS422-and-RS485-Systems/Cable-Selection-for-RS-422-and-RS-485-Systems.PDF)
+-->
+Recommended wire is 24AWG twisted pair. Complete info is in below paragraph taken from [RS Cable Selection](https://www.advantech.com/en/resources/white-papers/2fa5d163-b82f-4f3d-b19a-4cd8dac0b9b0)
 * Amazon has appropriate cable in correct color [here](https://www.amazon.com/4-Conductor-Wire-Insulation-NAC-Cables/dp/B013QW5EA4/)
 * Amazon incorrect color but better price [here](https://www.amazon.com/Conductor-Electrical-Stranded-Extension-Automotive/dp/B0CFJXMDT3/?th=1) 
 * Homedepot has security cable of same spec, but is not the correct color [here](https://www.homedepot.com/p/Southwire-By-the-Foot-22-4-Gray-Stranded-CU-CL3R-Shielded-Security-Cable-57572499/204725191)
@@ -114,7 +116,9 @@ Raspberry Pi is special in that it uses it's own bootloader and is very sophisti
 
 On Raspberry Pi (auto).
 * Run `sudo raspi-config`
-  * Navigate to Interface Options and enable Serial
+  * Navigate to `Interface Options`, Select `Serial Port`
+    * Disable login shell over serial
+    * Enable Serial hardware
 
 On Raspberry Pi (manual).
 * Edit `/boot/config.txt`
@@ -123,6 +127,14 @@ On Raspberry Pi (manual).
   * Remove the part of the bootup line that has `console=serial0,115200`, this can be replaced with `console=tty1` or equiv.
 
 Reboot and you will end up with a device `/dev/ttyS0` that you can use as your serial port `serial_port=/dev/ttyS0` in `aqualinkd.conf`
+
+Note Some Raspberry Pi boards (Like CM4 / Pi4) seem to have some bluetooth issues interfering with serial port, if you get any issues please try the below.<br>
+
+Add `dtoverlay=disable-bt` to `/boot/config.txt`<br>
+`sudo systemctl stop ModemManager`<br>
+`sudo systemctl disable ModemManager`
+
+<br><br>
 
 On any other SBC / OS (That I know of) you will need to do multiple things. 
 * Disable U_BOOT waiting for input.
