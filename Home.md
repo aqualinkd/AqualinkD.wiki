@@ -1,4 +1,6 @@
 
+This WiKi is long and detailed, for a shorter / simpler version you can read the document pages of the main page [here](https://aqualinkd.github.io/docs/)
+
 # AqualinkD WiKi
 
 
