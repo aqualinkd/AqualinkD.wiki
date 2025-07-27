@@ -963,21 +963,39 @@ virtual_button_05_pumpID=0x99
 ```
 
 #### external censors
-You can also read system sensors and that information
-
+You can also read system sensors and that information<br>
+`sensor_poll_time = ` How often to poll the sensors in seconds<br>
 `sensor_??_path =` That path to the system file/sensor to read<br>
 `sensor_??_label =` The Label you want to use for this sensor<br>
-`sensor_01_factor =` Any multiplication you want to use on the sensor value.  ie system temperatures are usually in millidegrees Celsius so you need to divide by 1000 to get DegC. (or divide by 0.001)<br>
+`sensor_??_factor =` Any multiplication you want to use on the sensor value.  ie system temperatures are usually in millidegrees Celsius so you need to divide by 1000 to get DegC. (or divide by 0.001)<br>
+`sensor_??_uom =` The Unit Of Measure<br>
+`sensor_??_regexp =` ADVANCED Regular expression for sensors with multiple data points.<br>
 
 First example is CPU temperature on must SBC's, second is GPU temperature on Radxa Zero 3.  You can also use this to read GPIO's, This mean you will need to export the GPIO to the file system (depending on OS you are using) 
 ```
 sensor_01_path=/sys/class/thermal/thermal_zone0/temp
 sensor_01_label=CPU
 sensor_01_factor=0.001000
+sensor_01_uom=°C
 
 sensor_02_path=/sys/class/thermal/thermal_zone1/temp
 sensor_02_label=GPU
 sensor_02_factor=0.001000
+sensor_02_uom=°C
+```
+Advanced examples (1-wire sensor & CPU load)
+```
+sensor_03_label=CPU Load
+sensor_03_path=/proc/loadavg
+sensor_03_factor=100
+sensor_03_uom=%
+sensor_03_regexp=([0-9|\.]*)\s
+
+sensor_04_label=Panel Temp
+sensor_04_path=/sys/bus/w1/devices/28-011564c516ff/w1_slave
+sensor_04_factor=0.001
+sensor_04_uom=°C
+sensor_04_regexp=.*t=([0-9|\.]*)
 ```
 
 Once configured, start AqualinkD
