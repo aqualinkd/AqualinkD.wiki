@@ -191,7 +191,8 @@ That should give you lots of junk and a few words like below:
 If you get this far, things are looking good.  Go to installing AqualinkD.
 
 #
-## Simple install; trust everything<a name="SimpleInstall"></a>
+# Simple Install<a name="SimpleInstall"></a>
+## Simple install; trust everything
 <!--
 If you are using a raspberry PI with Raspbain you can simply use the below to install. 
 Install first time. (This installs a script to your machine, and executes it)
@@ -215,14 +216,20 @@ If you are using a raspberry PI with Raspbain (or equivelent) you can simply use
 Install first time, or to upgrade existing AqualinkD installation. 
 
 ```
-`curl -fsSL https://install.aqualinkd.com | sudo bash -s -- latest` 
+curl -fsSL https://install.aqualinkd.com | sudo bash -s -- latest
+
   -or- 
-`curl -fsSL https://raw.githubusercontent.com/aqualinkd/AqualinkD/master/release/remote_install.sh | sudo bash -s -- latest`
+
+curl -fsSL https://raw.githubusercontent.com/aqualinkd/AqualinkD/master/release/remote_install.sh | sudo bash -s -- latest
 ```
 
 The script downloads the latest version from github AND installs to your filesystem, sets AqualinkD as a daemon to stat at runtime.<br>
 MAKE SURE TO CONFIGURE AQUALINKD PROPERLY.
 
+There are plenty of other options you can pass the install script to install latest development release or a specific version, use the below to list them
+```
+curl -fsSL https://install.aqualinkd.com | sudo bash -s -- help
+```
 
 #
 # Install
