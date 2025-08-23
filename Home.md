@@ -6,6 +6,7 @@ This WiKi is long and detailed, for a shorter / simpler version you can read the
 
 * [Hardware - Computer](#computer)
 * [Hardware - Connecting RS485 to control panel](#RS485)
+* [Hardware - AqualinkD HAT](#Aqualinkd-HAT)
 * [Simple Install AqualinkD](#SimpleInstall)
 * [Installing AqualinkD](#Install)
 * [Make AqualinkD](#Make)
@@ -110,7 +111,10 @@ Specifications.<br>
 The RS-422 specification recommends 24AWG twisted pair cable with a shunt capacitance of 16 pF per foot and 100 ohm characteristic impedance. While the RS-485 specification does not specify cabling, these recommendations should be used for RS-485 systems as well.
 
 #
-## AqualinkD HAT
+## AqualinkD HAT<a name="Aqualinkd-HAT"></a>
+
+<font color="red"><b>WARNING</b>.  Never plug the HAT into the RS485 connector while also powering the SBC through another source (like USB power).</font><br>
+Like any device, trying to power it from two separate sources will end up in something bad happening. If you want to power the SBC via USB while also connected to the RS485 bus, simply remove the 2 power wires (+ & -) from the RS485 terminal block.
 
 If you are using the AqualinkD hat, this uses GPIO pins 8 and 10 for the serial connection. On a Raspberry Pi this is simple to setup, but can get complicated on other OS's and Boards.
 
@@ -155,6 +159,21 @@ Once you have done the steps above you should end up with a device /dev/ttyS? (?
 * Radxa is ttyS2
 * Banana Pi Zero is ttyS3
 
+Other service that might interfere with the HAT are.
+* agetty
+
+Below commands will turn that off (Change ttyS0 to what's appropriate for your system)
+```
+systemctl status serial-getty@ttyS0.service
+systemctl stop serial-getty@ttyS0.service
+systemctl disable serial-getty@ttyS0.service
+systemctl mask serial-getty@ttyS0.service
+```
+
+To see / check what process are using the serial port you can use the below command. If anything other that AqualinkD is listed, turn it off.
+```
+sudo lsof /dev/ttyS0
+``` 
 
 #
 ## USB Device on RaspberryPi / Linux computer
