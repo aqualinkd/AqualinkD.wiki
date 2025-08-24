@@ -113,7 +113,8 @@ The RS-422 specification recommends 24AWG twisted pair cable with a shunt capaci
 #
 ## AqualinkD HAT<a name="Aqualinkd-HAT"></a>
 
-<font color="red"><b>WARNING</b>.  Never plug the HAT into the RS485 connector while also powering the SBC through another source (like USB power).</font><br>
+$\textcolor{red}{\textsf{WARNING  Never plug the HAT into the RS485 connector while also powering the SBC through another source (like USB power).}}$
+<br> 
 Like any device, trying to power it from two separate sources will end up in something bad happening. If you want to power the SBC via USB while also connected to the RS485 bus, simply remove the 2 power wires (+ & -) from the RS485 terminal block.
 
 If you are using the AqualinkD hat, this uses GPIO pins 8 and 10 for the serial connection. On a Raspberry Pi this is simple to setup, but can get complicated on other OS's and Boards.
