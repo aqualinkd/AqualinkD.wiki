@@ -1406,9 +1406,10 @@ Below is a list of the URI's that can be used.
 ```
 On Off commands. (value 1=on, 0=off)
 /api/Filter_Pump/set
-/api/Spa_Mode/set
+/api/Spa/set
 /api/Aux_?/set                (<?=1 to 7>)
 /api/Aux_B?/set               (<?=1 to 8> RS12 & RS16 panels only)
+/api/Aux_V?/set               (<?=1 to 20> Any virtual devices you may have defined)
 /api/Pool%20Light/set         (You can also use your Labels, %20 is space in a URI)
 /api/Pool_Heater/set
 /api/Spa_Heater/set
@@ -1461,7 +1462,7 @@ Note, all Temperatures will be in C, if you have your pool controller configured
 ```
 Device state information. Devices <Buttons> will be a 1 or 0 for state. 1=on 0=off
 aqualinkd/Filter_Pump
-aqualinkd/Spa_Mode       
+aqualinkd/Spa       
 aqualinkd/Aux_?                     (<?=1 to 7>)
 aqualinkd/Aux_B?                    (<?=1 to 8> RS12 & RS16 panels only)
 aqualinkd/Aux_V?                    (<?=1 to 20> Any virtual devices you may have defined)
@@ -1513,7 +1514,7 @@ To turn something on, or set information, simply add `set` to the end of the abo
 
 ```
 aqualinkd/Filter_Pump/set
-aqualinkd/Spa_Mode/set
+aqualinkd/Spa/set
 aqualinkd/Aux_1/set
 ....Aux 2-6.../set
 aqualinkd/Aux_7/set
@@ -1528,7 +1529,7 @@ aqualinkd/Freeze_Protect/setpoint/set
 # Change Pump RPM/GPM/Speed. RPM or GPM will be dependant on pump config. Speed is a %.
 aqualinkd/Pump_?/GPM/set      (? = 1 to 4)
 aqualinkd/Pump_?/RPM/set      (? = 1 to 4)
-aqualinkd/Pump_?/Speed/set     (? = 1 to 4)
+aqualinkd/Pump_?/Speed/set    (? = 1 to 4)
 aqualinkd/Filter_Pump/RPM/set (can also address pump through label and not #)
 
 # Set color light mode. 
