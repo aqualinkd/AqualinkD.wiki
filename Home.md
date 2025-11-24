@@ -69,7 +69,7 @@ Radxa Zero3 is one such device, it combines Raspberry Zero device footprint with
 ## Hardware - Connecting RS485 to control panel<a name="RS485"></a>
 
 You will need a RS485 interface. 
-* [AqualinkD Serial Hat](https://github.com/chrisdaun/pi-zero-serial-hat) is opensource hardware designed specifically for this purpose. It will power the SBC and provide RS485 connection all from the Jandy RS485 wiring.
+* [AqualinkD Serial Hat](https://github.com/chrisdaun/pi-zero-serial-hat) is open source hardware designed specifically for this purpose. It will power the SBC and provide RS485 connection all from the Jandy RS485 wiring.
 * For off the shelf hardware, you can use USB2RS485 adapter [This one is highly recommended](https://www.amazon.com/gp/product/B01HI9CMT2/ref=as_li_tl?ie=UTF8&camp=1789&creative=9325&creativeASIN=B01HI9CMT2&linkCode=as2&tag=aqualinkd-20&linkId=3df06631e1294f62257208f912951b1d). 
 * For more information on adapters and RS485 wiring [click here for RS485 overview and adapters](#RS485-adapters).  
 
@@ -324,21 +324,21 @@ sudo ./release/install.sh
 First. A container is NOT the prefered way to install AqualinkD, their are none on the usual advantages that a container can provide that relate to AqualinkD, with one exception :- You don't want to run AqualinkD on a device like a Pi.<br>
 So if your setup means you can run your RS485 cables to a machine / server, or you want to use a wifi RS485 adapter then this is a good option.
 
-Since AqualinkD needs to be compiled for the target machine archicture and I am not a fan of using emulation inside or for a Docker (Discussion for a different place), if one of the official containers does not suit you target machine architecture, it's recomended you build one. This however does not mean that install is any different from a usual docker deployment, just the fist time the container is run, it will take a little longer as it will be built on and for your host machine.
+Since AqualinkD needs to be compiled for the target machine architecture and I am not a fan of using emulation inside or for a Docker (Discussion for a different place), if one of the official containers does not suit you target machine architecture, it's recommended you build one. This however does not mean that install is any different from a usual docker deployment, just the fist time the container is run, it will take a little longer as it will be built on and for your host machine.
 
-AqualinkD prebuild containers [`here`](https://hub.docker.com/r/sfeakes/aqualinkd/tags) are for the following
+AqualinkD prebuilt containers [`here`](https://hub.docker.com/r/sfeakes/aqualinkd/tags) are for the following
 * ARM64 Any Raspberry Pi running a 64bit OS, Apple M1/2, many other ARM devices. (all will be 64 bit OS)
 * AMD64 Any PC running a 64 bit Linux OS.
 * Anything else, please build yourself, with tools supplied it's no harder (or even different) than using an pre-build image.
 
-AqualinkD also uses a multistage build progress, using one container to compile/build AqualinkD and a seperate container to deploy AqualinkD. This is because to run AqualinkD you don't need much, but to build it you need a number of tools. So once build you should / can prune your images & volumes to save disk space.
+AqualinkD also uses a multistage build progress, using one container to compile/build AqualinkD and a separate container to deploy AqualinkD. This is because to run AqualinkD you don't need much, but to build it you need a number of tools. So once build you should / can prune your images & volumes to save disk space.
 
 To Deploy the container.
 
-Simply take the docker-compose.yml from the release directory [`docker-compose.yml`](https://github.com/sfeakes/AqualinkD/blob/master/docker/docker-compose.yml) and use in the notmal way for your specific setup.
+Simply take the docker-compose.yml from the release directory [`docker-compose.yml`](https://github.com/sfeakes/AqualinkD/blob/master/docker/docker-compose.yml) and use in the normal way for your specific setup.
 Please make sure to read the details of the file below, and modify to your setup accordingly.
 
-If using the command line:- Create a directory where you want your container to be run from, place the `docker-compose.yml` into that directory, create a sub-directory called `config`, then run `docker compose up` (or) `docker-compose up .` depending on the version of docker you have installed.  This will download all necessary immages, build AqualinkD in a build container, then deploy AqualinkD into a different container, then finally run aqualinkd.  Any subsequent times you run `docker compose up .` it will simply run the AqualinkD container.
+If using the command line:- Create a directory where you want your container to be run from, place the `docker-compose.yml` into that directory, create a sub-directory called `config`, then run `docker compose up` (or) `docker-compose up .` depending on the version of docker you have installed.  This will download all necessary images, build AqualinkD in a build container, then deploy AqualinkD into a different container, then finally run aqualinkd.  Any subsequent times you run `docker compose up .` it will simply run the AqualinkD container.
 ```
 mkdir ~/aqualinkd
 cd ~/aqualinkd
@@ -392,20 +392,20 @@ services:
 
 
 #### USB device
-* You need to pass the USB2RS485 device from your host to the contaner `/dev/ttyUSB0:/dev/ttyUSB0`, so modify that as needed. The format is `<source>:<target>`, so leave the `<target>` as /dev/ttyUSB0, that way you don't need to modify `aqualinkd.conf`, and change `<source>` to appropiate USB port on your host machine.
+* You need to pass the USB2RS485 device from your host to the container `/dev/ttyUSB0:/dev/ttyUSB0`, so modify that as needed. The format is `<source>:<target>`, so leave the `<target>` as /dev/ttyUSB0, that way you don't need to modify `aqualinkd.conf`, and change `<source>` to appropriate USB port on your host machine.
 #### Port
-* Since you have this on a server, I'll assume port 80 is used, so we are mapping port 6171 on the server to 80 on the container.  This means that to get to aqualinkd use `http://<host-ip-address>:6171` in a web brower to get to aqualinkd's web ui.  Change this to whatever you prefer.
+* Since you have this on a server, I'll assume port 80 is used, so we are mapping port 6171 on the server to 80 on the container.  This means that to get to aqualinkd use `http://<host-ip-address>:6171` in a web browser to get to aqualinkd's web ui.  Change this to whatever you prefer.
 #### Config directory
 * AqualinkD needs an area for config files, that's' `./config` as per above example, but can be any directory you want, this NEEDS to be mapped to `/aquaconf` inside the container.  You don't need to worry about populating any files in this directory, AqualinkD will do this for you the first time it starts.
   * `aqualinkd.conf` This is the main configuration and will need to be edited for your specific panel.
   * `aqualinkd.schedule` This is AqualinkD scheduler, do not modify this file.
-  * `config.js` (optional) if you want to customise the webui, copy this file from AqualinkD repo, place it here and modify as needed.
+  * `config.js` (optional) if you want to customize the webui, copy this file from AqualinkD repo, place it here and modify as needed.
 * Note, this is the only directory / file(s) you need to worry about when changing container versions and such, everything else is throwaway. (Unless you want to backup your container) 
 #### Logging
-* AqualinkD uses systemd journal for logging. Since you shouldn't really put systemd inside a container (at present, I expect this to change in the future). AqualinkD overcoms this by addind a lightweight journal to the container that really only acts as a passthrough to the hosts systemd. The volume mapping lines that contain systemd and journal do just that. These chould not need to be modified.
+* AqualinkD uses systemd journal for logging. Since you shouldn't really put systemd inside a container (at present, I expect this to change in the future). AqualinkD overcomes this by adding a lightweight journal to the container that really only acts as a passthrough to the hosts systemd. The volume mapping lines that contain systemd and journal do just that. These chould not need to be modified.
   * /var/run/systemd/journal/socket - is so AqualinkD can write to host journal.
   * /var/log/journal - is so AqualinkD can read the journal logs.
-  * If your system doesn not use systemd, then you can remove these lines, but AaqualinkD managment console (aqmanager) will not have any logging information.
+  * If your system does not use systemd, then you can remove these lines, but AaqualinkD management console (aqmanager) will not have any logging information.
 * The `logging: driver: journald` is not for aqualinkD, it's for the container. Since we have journal, let's use it for the docker, that way your logs don't go into oblivion like many docker installs.  Simply delete if you don;t want this.
 #### Keeping time
 * AqualinkD needs to know the time and time zone you are in, rather than deploying all this inside the container we take it from the host machine, that's what the `localtime` and `timezone` entries are for. Again these should not need to be modified, unless your host stores this someplace else.
@@ -425,21 +425,21 @@ PDA only panels are supported in AqualinkD but there are limitations :-
 * Color Lights / Programming light for different modes is NOT supported; only on/off will work.
 * VSP Changing RPM is not supported.
 * Virtual Button / One Touch Buttons are not supported.
-* It is very important to label the devices acurately in the AqualinkD configuration as to how they are actually displayed on the Real PDA.  This is the only way AqualinkD can do device mapping.
+* It is very important to label the devices accurately in the AqualinkD configuration as to how they are actually displayed on the Real PDA.  This is the only way AqualinkD can do device mapping.
 * It will be slow to turn a device on or off (~5 seconds) since the panel has to be put in programming mode.
 * While the Jandy control panel can support up to 4 PDA's; it can only support one being awake at any given time. For this reason AqualinkD will go into sleep mode ASAP to let other PDA's work. It will wake every 30 seconds to poll for any device changes, and will wake at any MQTT / WebAPI request, it will action that request and go to sleep again, for these reasons AqualinkD can seem slow to update status. There is a configuration option to turn this sleep mode "off" but it will render a real Jandy PDA inoperable. Leaving the AqualinkD web page open in any browser will stop AqualinkD going to sleep (this is by design).
 * Known issues
-    * If you stop and restart AqualinkD too quickly, there is an issue with initilizing and you may lose devices like Heater setpoints. (Just make sure to stop, wait a few seconds before restarting)
+    * If you stop and restart AqualinkD too quickly, there is an issue with initializing and you may lose devices like Heater setpoints. (Just make sure to stop, wait a few seconds before restarting)
     * Putting the control panel into Service mode seems to kill AqualinkD when in PDA mode.
 
 #
 # Aqualink Protocols
 ##  Quick understanding of Jandy Protocols<a name="qualink-Protocols"></a>
 
-Depending on the version, Jandy control panels can accept input commands on 5 known protocols, these are names after the device they support. AllButton, OneTouch, AqualinkTouch, PDA & RS SerialAdapter. Ignoring PDA (explained below) Each one of these protocols has it's good and bad points, only AqualinkTouch support the full range of panel features but it's also the newest and their for only supported on the fewest(or latest) amount of panels. The one protocol that every panel supports is AllButton, it's also the second fastest protocol (unless you need to program something). So the main AqualinkD code is around this protocol so we can support the widest range of panels. But since the AllButton protocol can be slow in some instances, and it doesn't support Variable Speed Pumps or ChemLink, AqualinkD will make use of other protocols (if you enable and configure them correctly). Hence AqualinkD can also use the other 3 protocols at the same time as using AllButton. The fastest and best protocol by a long way is RS SerialAdapter but this also supports the fewest features. So it's always good to enable `rssa_device_id` in the configuration to make use of this. Setting & Retreiving Pool/Spa Heater setpoints, retreiving status information on RS12/16 panels will now be instant. Enabeling OneTouch or AqualinkTouch is necessary for VSP or Chemlink support, AqualinkTouch can very signtly speed up setting SWG, time & Color Light modes but unless you have a specific need (ie VSP / Chemlink) they don't give you much. (But this may change in the future). AqualinkTouch is much prefered over OneTouch.
+Depending on the version, Jandy control panels can accept input commands on 5 known protocols, these are names after the device they support. AllButton, OneTouch, AqualinkTouch, PDA & RS SerialAdapter. Ignoring PDA (explained below) Each one of these protocols has it's good and bad points, only AqualinkTouch support the full range of panel features but it's also the newest and their for only supported on the fewest(or latest) amount of panels. The one protocol that every panel supports is AllButton, it's also the second fastest protocol (unless you need to program something). So the main AqualinkD code is around this protocol so we can support the widest range of panels. But since the AllButton protocol can be slow in some instances, and it doesn't support Variable Speed Pumps or ChemLink, AqualinkD will make use of other protocols (if you enable and configure them correctly). Hence AqualinkD can also use the other 3 protocols at the same time as using AllButton. The fastest and best protocol by a long way is RS SerialAdapter but this also supports the fewest features. So it's always good to enable `rssa_device_id` in the configuration to make use of this. Setting & Retreiving Pool/Spa Heater setpoints, retrieving status information on RS12/16 panels will now be instant. Enabling OneTouch or AqualinkTouch is necessary for VSP or Chemlink support, AqualinkTouch can very sightly speed up setting SWG, time & Color Light modes but unless you have a specific need (ie VSP / Chemlink) they don't give you much. (But this may change in the future). AqualinkTouch is much preferred over OneTouch.
 
 PDA Only panels.
-At some point, Jandy decided to sell a stripped-down panel (functionality-wise) with a PDA looking device to control it. These panels will ONLY support the PDA protocol, where as RS panels will support all protocols. But this protocol is a real headache and very slow. Strangly enough the OneTouch protocol is clearley the next itteration of the PDA protocol, and far more stable. AqualinkD can be set in PDA only mode, and it will do most things, but it is very slow and error prone compared to the other protocols, and very difficult to fully test in any of the hardware I have available. So this is also not the focus protocol of AqualinkD
+At some point, Jandy decided to sell a stripped-down panel (functionality-wise) with a PDA looking device to control it. These panels will ONLY support the PDA protocol, where as RS panels will support all protocols. But this protocol is a real headache and very slow. Strangely enough the OneTouch protocol is clearly the next iteration of the PDA protocol, and far more stable. AqualinkD can be set in PDA only mode, and it will do most things, but it is very slow and error prone compared to the other protocols, and very difficult to fully test in any of the hardware I have available. So this is also not the focus protocol of AqualinkD
 #
 # Configuration
 ## AqualinkD service configuration<a name="AqualinkD"></a>
@@ -451,7 +451,7 @@ First stop the service if it's running.
 sudo systemctl stop aqualinkd
 ```
 
-Edit the configutation file `/etc/aqualinkd.conf` so it is appropiate for your setup.
+Edit the configuration file `/etc/aqualinkd.conf` so it is appropriate for your setup.
 
 #### Web Directory
 The directory where the web files are stored.
@@ -463,7 +463,7 @@ web_directory=/var/www/aqualinkd/
 
 As of Version 2.3.3 AqualinkD has moved to journal logging and AQManager. Please see [AqualinkD Log](#Log) & [AqualinkD Manager](#AQManager)
 
-~~Log to file and/or syslog, comment out if you do not want to log to seperate file.
+~~Log to file and/or syslog, comment out if you do not want to log to separate file.
 This is usually only used when debugging a problem.~~
 ```
 #log_file=/var/log/aqualinkd.log
@@ -471,7 +471,7 @@ This is usually only used when debugging a problem.~~
 
 #### Log Level
 Log level. [DEBUG_SERIAL, DEBUG, INFO, NOTICE, WARNING, ERROR]  
-Pick the highest level, and all levels below will be sent to syslog and/or log_file. Your syslog settings may be set to only display messages above a certian level in which case make sure you use the log_file settings to capture everything
+Pick the highest level, and all levels below will be sent to syslog and/or log_file. Your syslog settings may be set to only display messages above a certain level in which case make sure you use the log_file settings to capture everything
 ```
 log_level=NOTICE
 ```
@@ -524,7 +524,7 @@ panel_type_rs = (yes or no)   (RS panel. Panel Supports all protocols)
 #### device id
 The id of the Aqualink terminal device.
 Working RS ID's are 0x0a 0x0b 0x09 0x08    <- 0x08 is usually taken
-If your panel is a PDA only model, then PDA device ID is 0x60. Other panels support up to 4 PDA's on ID's 0x61, 0x62, 0x63. But you should never need to use those ID's as PDA mode is NOT recomended to use unless you absolutly have no other option.
+If your panel is a PDA only model, then PDA device ID is 0x60. Other panels support up to 4 PDA's on ID's 0x61, 0x62, 0x63. But you should never need to use those ID's as PDA mode is NOT recommended to use unless you absolutely have no other option.
 As of Version 2.6.0 you can set `device_id` to `0xFF` and aqualinkd will try to autoconfigure the following for you `device_id` `rssa_device_id` `extended_device_id` & `enable_iaqualink`. If you use this options EVERY time aqualinkd starts it will go into auto configuration mode (making startup slow). Once you have started in this mode once, head over to aqmanager and save the config once AqualinkD has found and set the ID.
 ```
 device_id=0x0a
@@ -538,11 +538,11 @@ rssa_device_id=0x48
 
 #### extended device id
 The ID for extended settings, This is for V2.x and above ONLY.  
-These are to enable Variable Speed Pump information, Chemlink, (one touch macros) & Extended Progamming.  
+These are to enable Variable Speed Pump information, Chemlink, (one touch macros) & Extended Programming.  
 Do not enable this if you don't need it, you'll just waste memory and cpu cycles.  
 Valid ID's are 0x40, 0x41, 0x42 & 0x43. for OneTouch.   
 Valid ID's are 0x30, 0x31, 0x32 & 0x33. for Aqualink Touch.  
-[Serial Logging](#Serial-Logger) will tell you ID's that are free. Aqualink Touch is prefered over OneTouch if your panel supports both.
+[Serial Logging](#Serial-Logger) will tell you ID's that are free. Aqualink Touch is preferred over OneTouch if your panel supports both.
 ```
 extended_device_id=0x41
 ```
@@ -599,14 +599,14 @@ debug_RSProtocol_packets = no
 #### re485 frame delay
 Number of milliseconds between sending a reply to control panel.  
 * Since PDA panels are slower than RS panels it is advised to set this to 4 for PDA panels.
-* If you have a Pentair VSP, it's also advisable to set this to 4. Since the Pentaiir VSP uses a different protocol to Jandy, this will allow time for the VSP to send it's alive command.  
+* If you have a Pentair VSP, it's also advisable to set this to 4. Since the Pentair VSP uses a different protocol to Jandy, this will allow time for the VSP to send it's alive command.  
 ```
 rs485_frame_delay = 4
 ```
 
 #### read RS485 devices directly
 Read status information directly from devices on the RS485 bus. AqualinkD will pick up all information from the control panel, but in many cases there is more information available that's not displayed. Use this to enable picking up information from the device directly.  
-Also note that the panel activly hides information from you. During time when the panel is changing VSP RPM (or the panel looses connection with the pump, which does happen a lot), the panel will actually tell the SWG to go to 0% but will still display a valid % on the jandy keypad.  So if you notice this it is perfectly normal and NOT a bug. If you don't like seeing the exact details of the device then don't uncomment the lines below.  
+Also note that the panel actively hides information from you. During time when the panel is changing VSP RPM (or the panel looses connection with the pump, which does happen a lot), the panel will actually tell the SWG to go to 0% but will still display a valid % on the jandy keypad.  So if you notice this it is perfectly normal and NOT a bug. If you don't like seeing the exact details of the device then don't uncomment the lines below.  
 swg = Salt Water Generator  
 ePump = Jandy ePump or ePump AC  
 vsfPump = Pentair VS,VF,VSF pump
@@ -649,7 +649,7 @@ force_chiller = yes
 ```
 
 #### override freeze protect
-If equiptment is in freeze protect mode some commands like pump_off/spa_on are ignored.  You can force these to work by setting the below.
+If equipment is in freeze protect mode some commands like pump_off/spa_on are ignored.  You can force these to work by setting the below.
 ```
 override_freeze_protect = no
 ```
@@ -663,7 +663,7 @@ convert_dz_temp_to_c = yes
 
 #### report zero temps
 Default is to not report changes to pool temp when the filter pump is off or in spa mode. Enable below to report 0 as the pool temp when the filter pump is off or when in spa mode.
-This is for MQTT cnnections only, WEB socket and WEB API always report TEMP_UNKNOWN (-999) allowing the consumer to decide how to report.
+This is for MQTT connections only, WEB socket and WEB API always report TEMP_UNKNOWN (-999) allowing the consumer to decide how to report.
 ```
 report_zero_pool_temp = yes
 report_zero_spa_temp = yes
@@ -687,23 +687,23 @@ mqtt_dz_sub_topic = domoticz/out
 
 If you use Home Assistant and want AqualinkD to create the devices for you, you can use the below.
 ```
-mqtt_hassio_discover_topic = homeassistant
+mqtt_discover_topic = homeassistant
 ```
 
 #### Color Lights (AqualinkD controlled)
 If you have colored lights, then can be programmed by control panel or AqualinkD (if control panel version doesn't support specific light or light mode you want then use AqualinkD to program it, if it does then use the control panel).
-AqualinkD will be able to set the light mode/color in eitehr configuration
+AqualinkD will be able to set the light mode/color in either configuration
 
 IF YOU WANT AQUALINKD TO PROGRAM THE LIGHT MODES, THEN IT MUST NOT BE CONFIGURED AS A LIGHT/SWITCH IN THE JANDY CONTROL PANEL, IT MUST NOT BE CONFIGURED AS A COLOR LIGHT IN THE JANDY CONTROL PANEL.
 
-All lights work with an on/off pulse to set the mode and advance to the next mode, but the timings of these pulses are different between manufactures.  Below are the settings AqualinkD can control, please read your light manufacturer manual and enter the appropiate values.
+All lights work with an on/off pulse to set the mode and advance to the next mode, but the timings of these pulses are different between manufactures.  Below are the settings AqualinkD can control, please read your light manufacturer manual and enter the appropriate values.
 Note, The light color names / shows are configured in the web interface. Default location is `/var/www/aqualinkd/config.js`
 
 If you want AqualinkD to control your color light, then the below are important. If you want the control panel to control the light then these can be ignored. 
 Light programming mode. 0=safe mode. Any number greater than 0 is the seconds to wait between button presses.
 0.4 seems to be the minimum, (worked for light modes below 10 presses).
 0.6 seems to work about 95% of the time, but modes above 20 presses can be hit or miss.
-0 will simply wait for the controler to send the response back before sending the next request. This is equivelent to about 1.2 seconds.
+0 will simply wait for the controller to send the response back before sending the next request. This is equivalent to about 1.2 seconds.
 ```
 light_programming_mode=0
 ```
@@ -762,7 +762,7 @@ use_panel_aux_labels=no
 or
 #### Button configuration
 These are all the button labels / options / pump and light configurations you want to use.  
-Simply change these to your setup, valid options for wach button are :-  
+Simply change these to your setup, 
 None of these are mandatory unless you have PDA or RS16 panel, then _label is mandatory
 * RS16 note The RS protocol doesn't support a binary button state for buttons 14 to 17 (AuxB5 to AuxB8), so the only way AqualinkD can get the state is to read text on the labels, so `Button_14_label, Button_15_label, Button_16_label & Button_17_label` MUST be set and to the identical value the control panel has those labels.
 ```
@@ -771,10 +771,10 @@ button_??_dzidx=37             <Domoticz IDX>
 button_??_pumpID=0x60          <RS485 ID of VSP>  
 button_??_pumpIndex=1          <Pump index Jandy panel is configured to use>
 Button_??_pumpName=My Pump     <RS Panel Rev Yq supports custom names for pumps, this MUST be set here>
-button_??_pumpType=Pentair VF  <Pump Type, one of the folowing :- JANDY ePUMP, Pentair VF, Pentair VS>  
+button_??_pumpType=Pentair VF  <Pump Type, one of the following :- JANDY ePUMP, Pentair VF, Pentair VS>  
 button_??_lightMode=4          <Color light mode>  
 ```
-If using PDA mode, The Labels below are of the utmost importance, the labels MUST match the labels in the "EQUIPTMENT ON/OFF" menu of the PDA device.    
+If using PDA mode, The Labels below are of the utmost importance, the labels MUST match the labels in the "EQUIPMENT ON/OFF" menu of the PDA device.    
 RS 16 Panels have no protocol bit representation for AUXB5 to AUXB8, only text, so as with PDA Those labels MUST match the control panel.  
 
 Below is an example of how different Panels map into the buttons.
@@ -815,7 +815,7 @@ Format is `button_01_pumpID=0x60`
  `button_01_pumpIndex=1`
  If you have assigned this pump an index number in your Aqualink control panel, (Between 1 & 4), put it here or VSP, RPM, Primp information to be captured.
 
-Set Colored Lights.  All colored light modes are set by cycling or pulsing on/off commands to the light. Jandy control panel can do this for most lights depending on version, or you can get AqualinkD do it in cases your panel doesn't support your specific light or a specific mode you may want. In both cases AqualinkD can set the specific light mode, but you must configure if AqualinkD pulses the on/off or if AqualinkD tells the Control Panle to pulse the on/off. You do this by setting a light mode to a specific button. Light mode 0 is AqualinkD programs the color, anything else is let the control panel set the color.
+Set Colored Lights.  All colored light modes are set by cycling or pulsing on/off commands to the light. Jandy control panel can do this for most lights depending on version, or you can get AqualinkD do it in cases your panel doesn't support your specific light or a specific mode you may want. In both cases AqualinkD can set the specific light mode, but you must configure if AqualinkD pulses the on/off or if AqualinkD tells the Control Panel to pulse the on/off. You do this by setting a light mode to a specific button. Light mode 0 is AqualinkD programs the color, anything else is let the control panel set the color.
   * You can not mix n match, if your control panel is configured for a color light on a button then you MUST let AqualinkD know that by setting a light mode other than 0, and aqualinkd will not program the light color.
   * `button_xx_lightMode=` (0=Aqualink program, 1=Jandy Color, 2=Jandy LED, 3=SAm/SAL, 4=Color Logic, 5=Intellibrite, 6=Haywood Universal Color, 10=Dimmer, 11=Dimmer2)
   * Dimmer and Dommer2 are the same light, dut Dimmer will use the panel options 25%,50%,75%,100%, Dimmer2 will use full range of 0 to 100% (Note Dimmer2 requires `rssa_device_id=0x48` to be set, and for the Panel to support that)
@@ -889,7 +889,7 @@ If using PDA mode, PDA Labels below are of the utmost importance, the PDA labels
 * `button_??_pumpIndex` is Optional, only for VSP, MUST be the pump number Jandy control panel has it assigned to (1 to 4)
 * `button_??_pumpType`  is Optional  only for VSP, Pump Type, one of the following :- `JANDY ePUMP`, `Pentair VF`, `Pentair VS`
 * `button_??_lightMode` is Optional, only for colored lights (details below)  
-* `button_??_dzidx`     is Optional,  the domoiticz virtual device ID.  
+* `button_??_dzidx`     is Optional,  the domoticz virtual device ID.  
 
 `button_xx_pumpID`, If you have a Variable Speed Pump, then assign the RS485 ID to the button below so RPM/GPH/WATTS are displayed.  
 Format is button_01_pumpID=0x60.   Leave blank/comment out if you don't have a VSP.  
@@ -1044,9 +1044,9 @@ cd ~/software/AqualinkD
 make slog
 ```
 
-If you didn't have to make AqualinkD or have already made serial logger, then simply make sure AqualinkD is not running and run the serual logging tool.<br>
+If you didn't have to make AqualinkD or have already made serial logger, then simply make sure AqualinkD is not running and run the serial logging tool.<br>
 <span style="color:red">Make sure all devices are on before running serial_loger</span><br>
-Some RS485 devices sleep (like PDA & iAqualink), and others don't respond unless they are on and activly doing something (Like SWG & VSP). So make sure all Pumps are on, and all keypads are awake before running serial_logger, that way you'll get an accurate disply of what's on the RS485 bus. 
+Some RS485 devices sleep (like PDA & iAqualink), and others don't respond unless they are on and actively doing something (Like SWG & VSP). So make sure all Pumps are on, and all keypads are awake before running serial_logger, that way you'll get an accurate display of what's on the RS485 bus. 
 ```
 sudo systemctl stop AqualinkD
 cd ~/software/AqualinkD
@@ -1087,13 +1087,103 @@ Note, if you have a lot of devices on your RS485 buss then you will need to incr
 Command line options for serial_ligger are :-
 ```
 -d        (print out every packet)
--p 1000   (log 1000 packets, default is 200, 0 will run indefinatly until you press CRTL-C)
+-p 1000   (log 1000 packets, default is 200, 0 will run indefinitely until you press CRTL-C)
 -i 0x08   (just log information to and from 0x08, you can pass multiple -i XxXX to log multiple ID's)
 ```
- 
+
 #
-# Web Config
-## AqualinkD WEB UI configuration<a name="AqualinkDweb"></a>
+# Web Config<a name="AqualinkDweb"></a>
+## AqualinkD WEB UI configuration
+
+AqualinkD web config has significantly changed in V3.0.0, please see next section if you have old version.
+
+In aqmanager, expand the Config section and select web config.  This will bring up the web config in a JSON format. You can also edit this file directly if you like, `/var/www/aqualinkd/config.json`
+
+![](https://raw.githubusercontent.com/wiki/sfeakes/AqualinkD/webconfig.png)
+
+#### Background.
+```
+"background_image": {
+    "url": "hk/background.jpg",
+    "url_reload": 0
+}
+```
+* `url` can be blank for no image, a local or remote url.
+* `url_reload` if greater than 0, will reload the image every X seconds. This is desirable if you are using an image URL directly from a camera.  ie Ubiquity camera would be http://<ip.of.camera>/snap.jpeg
+#### Colors.
+```
+"colors": {
+    "body_background": "#EBEBEB",
+    "body_text": "#000000",
+    "options_pane_background": "#F5F5F5",
+    ........
+}
+```
+These are all the different colors that can be set, you can use HTML# codes or RGB values.  Below is a complete set for a DARK Theme.
+```
+"colors": {
+    "body_background": "#121212",
+    "body_text": "#FFFFFF",
+    "options_pane_background": "#1E1E1E",
+    "options_pane_bordercolor": "#555555",
+    "options_slider_highlight": "#64B5F6",
+    "options_slider_lowlight": "#555555",
+    "options_button_background": "rgb(140, 140, 140)",
+    "head_background": "#004d7a",
+    "head_text": "#FFFFFF",
+    "error_background": "#b00020",
+    "tile_background": "#333333",
+    "tile_text": "#AAAAAA",
+    "tile_status_text": "#676565",
+    "tile_on_background": "#BBBBBB",
+    "tile_on_text": "#000000",
+    "value_tile_normal_color": "#004d7a",
+    "value_tile_attention_color": "#FFB74D",
+    "value_tile_outofrange_color": "#FF8A65",
+    "options_radio_highlight": "#64B5F6",
+    "options_radio_lowlight": "#555555",
+    "tile_icon_background_color_heat": "#b30000",
+    "tile_icon_background_color_cool": "#004d7a",
+    "tile_icon_background_color_enabled": "#009933",
+    "tile_icon_background_color_disabled": "rgb(110, 110, 110)",
+    "csinputcell_background": "rgb(72, 72, 72)",
+    "cronhelp_background": "rgb(140, 140, 140)" 
+}
+```
+![](https://raw.githubusercontent.com/wiki/sfeakes/AqualinkD/dark_theme.png)
+
+#### Devices
+```
+"devices": {
+    "Filter_Pump": {
+      "display": "true",
+      "on_icon": "pump-on.png",
+      "off_icon": "pump-off.png"
+    },
+    "Spa": {
+      "display": "true"
+    },
+    "Aux_1": {
+      "display": "true"
+    },
+    ........
+}
+```
+The display array is how you want to display the device tiles. 
+* Each device ID is the first element in the list, ie `Filter_Pump`, the display order is ordered to this list, so in the above example `Filter Pump` would display top left, followed by `Spa` then `Aux_1`. Rearrange the list as you see fit.
+* To not display a tile in the UI, use `"display": "false"`
+* You can use custom icons with `on_icon` `off_icon`
+
+#### Other options,
+* Slider 
+There are plenty of other things you can change in the UI by modifying this file:-
+* Slider ranges and steps
+* Max / Min temperature values
+* Sensor Tile threshholds with custom colors and messages ie "SWG Salt too log" and change icon to red.
+
+Please remember is HAS to be a valid JSON file, and any errors AqualinkD will use it's default settings.
+
+## AqualinkD WEB UI configuration BEFORE V3.0.0
 
 * use http://aqualink.ip.address/ to access web UI
 
@@ -1101,9 +1191,9 @@ Command line options for serial_ligger are :-
 
 
 * Both interfaces, edit `<install_dir>/config.js` there are two arrays that can be modified
-    * `devices` List any device you want to see in there (commanent out the ones you don't), the odrer of that list will be the display order of devices.
+    * `devices` List any device you want to see in there (comment out the ones you don't), the order of that list will be the display order of devices.
         * Note :- By default Solar_Heater and SWG/Percent and are disabeled. 
-    * `light_program`  If you have a programable light (and it's configured in `aqualinkd.conf` as a light for AqualinkD to program and not the control panel), then list the light modes here.
+    * `light_program`  If you have a programmable light (and it's configured in `aqualinkd.conf` as a light for AqualinkD to program and not the control panel), then list the light modes here.
 
 * Default interface (not simple.html) has more configuration options  
     * In `<install_dir>/config.js` 
@@ -1238,11 +1328,14 @@ Make sure to configure and make sure it starts on boot.
 
 With MQTT
 * Enable MQTT in Domoticz, and install a MQTT broker. 
-* Create a virtual device for each piece of pool equiptment you have, eg Filter Pump, Spa Mode, Pool Light, Cleaner.
-* Place the Domoticz IDX for each device in the aqualinkd.conf file under the appropiate button. Then modify each virtual device.
-
-Without MQTT
-* Follow generic hub setup.
+* Enable Domoticz auto discovery and configure the discovery topic.
+* Configure AqualinkD's following options to match Domoticz
+```
+mqtt_address =  example mqtt://192.168.1.250:1883
+mqtt_user =
+mqtt_passwd =
+mqtt_discovery_topic =
+```
 
 #
 ## HASSIO<a name="HASSIO"></a>
@@ -1257,7 +1350,7 @@ You can start by using this template.  Copy
 
  By default Home Assistant discovery topic is `homeassistant` if you have not changed that, just uncomment / edit the below value.
  ```
- mqtt_hassio_discover_topic = homeassistant
+ mqtt_discovery_topic = homeassistant
  ```
  Other configuration options that are highly desired are below.  
  ```
