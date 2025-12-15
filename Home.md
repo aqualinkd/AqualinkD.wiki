@@ -1183,6 +1183,73 @@ There are plenty of other things you can change in the UI by modifying this file
 
 Please remember is HAS to be a valid JSON file, and any errors AqualinkD will use it's default settings.
 
+
+## AqualinkD WebUI Plugig (Showing information from other hubs, like homeassistant)<a name="WebUIplugin"></a>
+
+The file `/var/ww/aqualinkd/HA_tilePlugin.js` is an example of how to get information from HomeAssistant displayed in AqualinkD's web UI.  This can also be done for many other home automation hubs.  This is mainly for developers, but you can use this example for HomeAssistant.<br>
+<br>
+By adding the following in aqualinkd's web config, it will activate the plugin<br>
+`HA_entity_ids`  --> Array of the ID's from HA you want to show. 
+```
+{
+
+......normal config options.....
+
+"external_script": "/HA_tilePlugin.js",
+"HA_tilePlugin": {
+    "HA_server": "http://192.168.144.205:8123",  <-- IP of your homeassistant.
+    "HA_token": "---YOUR LONG HA TOKEN---",
+    "HA_entity_ids": [
+      "cover.garaged_garage_golfcart_door",
+      "cover.garaged_garage_double_door",
+      "light.back_floodlights",
+      "light.patiolights_patio_lights",
+      "light.patiomusic",
+      "switch.garagesign"
+    ]
+  }
+
+.... add the icon information to the devices stanza using the HA id's....
+  
+  "devices": {
+    
+    ... regular aqualinkd devices .....
+
+    "cover.garaged_garage_golfcart_door": {
+      "display": "true",
+      "on_icon": "extra/garage-open.png",
+      "off_icon": "extra/garage-closed-grey.png"
+    },
+    "cover.garaged_garage_double_door": {
+      "display": "true",
+      "on_icon": "extra/garage-open.png",
+      "off_icon": "extra/garage-closed-grey.png"
+    },
+    "light.patiolights_patio_lights": {
+      "display": "true",
+      "on_icon": "extra/string-light-on.svg",
+      "off_icon": "extra/string-light-off.svg"
+    },
+    "light.patiomusic": {
+      "display": "true",
+      "on_icon": "extra/speaker-on.png",
+      "off_icon": "extra/speaker-off.png"
+    },
+    "light.back_floodlights": {
+      "display": "true",
+      "on_icon": "extra/flood-light-on.svg",
+      "off_icon": "extra/flood-light-off.svg"
+    },
+    "switch.garagesign": {
+      "display": "true"
+    }
+
+}
+```
+You should get something like the below.
+![](https://raw.githubusercontent.com/wiki/sfeakes/AqualinkD/webui-plugin.png)
+
+
 ## AqualinkD WEB UI configuration BEFORE V3.0.0
 
 * use http://aqualink.ip.address/ to access web UI
